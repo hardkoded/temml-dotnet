@@ -4,11 +4,30 @@
 
 namespace Temml;
 
-/// <summary>Maps to src/functions/pmb.js.</summary>
+/// <summary>
+/// \pmb, a simulation of bold font. LaTeX typesets three copies of the argument with small offsets; here
+/// CSS font-weight:bold is used. Maps to src/functions/pmb.js.
+/// </summary>
 internal static class PmbFunction
 {
-    internal static void Register(BuiltinRegistrar registrar)
-    {
-        // To be ported from src/functions/pmb.js.
-    }
+    internal static void Register(BuiltinRegistrar registrar) =>
+        registrar.DefineFunction<PmbParseNode>(
+            "pmb",
+            ["\\pmb"],
+            new FunctionProps { NumArgs = 1, AllowedInText = true },
+            (context, args, optArgs) =>
+                new PmbParseNode
+                {
+                    Mode = context.Parser.Mode,
+                    Body = DefineFunction.OrdArgument(args[0]),
+                },
+            (group, style) =>
+            {
+                var inner = BuildMathML.BuildExpression(group.Body, style);
+                // Wrap with an <mstyle> element.
+                var node = MathMLTree.WrapWithMstyle(inner);
+                node.SetAttribute("style", "font-weight:bold");
+                return node;
+            }
+        );
 }

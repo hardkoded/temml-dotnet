@@ -15,5 +15,10 @@
     </ItemGroup>
     <ItemGroup>
         <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+        <None
+            Include="..\parity\known-failures.txt"
+            Link="parity\known-failures.txt"
+            CopyToOutputDirectory="PreserveNewest"
+        />
     </ItemGroup>
 </Project>

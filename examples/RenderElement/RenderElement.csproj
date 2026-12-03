@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Renders TeX into an AngleSharp document.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Temml.AngleSharp/Temml.AngleSharp.csproj" />
+    </ItemGroup>
+</Project>

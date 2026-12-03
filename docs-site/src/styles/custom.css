@@ -1,0 +1,66 @@
+:root {
+    --sl-font: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --sl-font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Leaf green accent. This site is an unofficial community port, distinct from the other Hardkoded
+       docs. The marketing page (src/styles/landing.css) uses this green as --tm-accent and a deeper
+       step as --tm-accent-deep. It is not the rose on the Defuddle for .NET site (#fb7185), not the
+       teal on the Puppeteer Sharp site (#2dd4bf), not the violet on the Vercel AI SDK for .NET site
+       (#a78bfa), not the gold on the TypeSafe site (#e3a008), and not the signal blue on the E2E
+       for .NET site (#4fa8ff). It does not use the blue in logo.png. */
+    --sl-color-accent-low: #22380f;
+    --sl-color-accent: #a3d977;
+    --sl-color-accent-high: #e9f7da;
+    --sl-content-width: 48rem;
+}
+
+:root[data-theme="light"] {
+    --sl-color-accent-low: #e9f7da;
+    --sl-color-accent: #3f6b17;
+    --sl-color-accent-high: #22380f;
+    --sl-color-gray-6: #f4f8f0;
+    --sl-color-gray-7: #fafcf8;
+    --sl-color-black: #ffffff;
+}
+
+/* The current sidebar item uses the green accent. Dark ink keeps the label readable on the bright fill. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+    background-color: #a3d977;
+    color: #102004;
+}
+
+:root[data-theme="light"] .sidebar-content a[aria-current="page"],
+:root[data-theme="light"] .sidebar-content a[aria-current="page"]:hover,
+:root[data-theme="light"] .sidebar-content a[aria-current="page"]:focus {
+    background-color: #3f6b17;
+    color: #f6fcef;
+}
+
+.site-title img {
+    border-radius: 0.45rem;
+    height: 1.85rem;
+    width: auto;
+}
+
+.sl-markdown-content a {
+    text-underline-offset: 0.15em;
+}
+
+.port-disclaimer {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    margin: 0.75rem 0 0;
+}
+
+/* Rendered MathML examples. */
+.math-output {
+    margin-top: var(--sl-content-gap-y, 1rem);
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    font-size: 1.2rem;
+    text-align: center;
+}

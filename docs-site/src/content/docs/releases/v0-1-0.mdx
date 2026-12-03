@@ -1,0 +1,37 @@
+---
+title: "v0.1.0"
+description: "Temml for .NET v0.1.0: the first release, a .NET port of Temml 0.14.0."
+sidebar:
+  label: "v0.1.0"
+  order: 1
+editUrl: "https://github.com/hardkoded/temml-dotnet/edit/main/docs-site/src/content/docs/releases/v0-1-0.mdx"
+---
+
+_Released December 3, 2026_
+
+v0.1.0 is the first release of Temml for .NET, an unofficial community port of [Temml](https://github.com/ronkok/Temml) 0.14.0 (commit [ac68f15](https://github.com/ronkok/Temml/commit/ac68f15)).
+
+```bash
+dotnet add package Temml --version 0.1.0
+```
+
+Rendering into an AngleSharp document is a separate package:
+
+```bash
+dotnet add package Temml.AngleSharp --version 0.1.0
+```
+
+Both target `net10.0` and `netstandard2.0`.
+
+The full changelog is on the [GitHub release](https://github.com/hardkoded/temml-dotnet/releases/tag/v0.1.0).
+
+## What is in it
+
+- [`TemmlRenderer`](/quickstart/) converts TeX to a MathML string or tree, with upstream's [options](/options/) and [errors](/errors/).
+- [Macros](/macros-and-extensions/), preambles, and the `mhchem`, `physics`, and `texvc` extensions.
+- [`TemmlDom`](/dom/) renders into an element, auto-renders the delimiters in a page, and resolves `\ref` and `\eqref`.
+- Upstream's [stylesheets and `Temml.woff2`](/styles-and-fonts/), embedded in the package.
+
+## Not in this release
+
+- The `copy-tex` extension, which changes what a browser copies to the clipboard.

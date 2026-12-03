@@ -83,6 +83,9 @@ internal sealed class MacroExpander : ITemmlMacroContext
         Stack.AddRange(tokens);
     }
 
+    /// <summary>The deepest brace nesting of the argument that ScanArgument found last.</summary>
+    internal int ScannedDepth { get; private set; }
+
     /// <summary>
     /// Find a macro argument without expanding tokens and append its tokens to the stack. Uses a token as a
     /// container for the result.
@@ -106,6 +109,21 @@ internal sealed class MacroExpander : ITemmlMacroContext
         {
             argument = ConsumeArg();
             start = argument.Start;
+        }
+
+        var depth = 0;
+        ScannedDepth = 0;
+        for (var i = argument.Tokens.Count - 1; i >= 0; i--)
+        {
+            var text = argument.Tokens[i].Text;
+            if (text == "{")
+            {
+                ScannedDepth = Math.Max(ScannedDepth, ++depth);
+            }
+            else if (text == "}")
+            {
+                --depth;
+            }
         }
 
         // indicate the end of an argument

@@ -2,7 +2,9 @@
 // Copyright (c) 2026 Darío Kondratiuk
 // SPDX-License-Identifier: MIT
 
+using System.Diagnostics;
 using System.Runtime.ExceptionServices;
+using System.Text;
 
 namespace Temml.Tests;
 
@@ -19,6 +21,29 @@ public class DeepRecursionTests
         var macros = OnThread(SmallStack, () => TemmlRenderer.DefinePreamble(preamble));
 
         Assert.True(macros.ContainsKey(@"\q"));
+    }
+
+    [Theory]
+    [InlineData(@"\frac{", "x", "}{y}")]
+    [InlineData(@"\text{", "x", "}")]
+    [InlineData(@"\textbf{", "x", "}")]
+    [InlineData(@"\text{$\text{", "x", "}$}")]
+    public void HopelesslyDeepArgumentsShouldFailQuickly(string open, string middle, string close)
+    {
+        const int depth = 100_000;
+        var tex =
+            new StringBuilder().Insert(0, open, depth).ToString()
+            + middle
+            + new StringBuilder().Insert(0, close, depth);
+        var clock = Stopwatch.StartNew();
+
+        var error = Assert.Throws<ParseError>(() =>
+            TemmlRenderer.RenderToString(tex, new TemmlOptions { ThrowOnError = true })
+        );
+
+        Assert.Contains("Maximum nesting depth exceeded", error.Message);
+        // Scanning the argument again at every level took more than 15 seconds.
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), clock.Elapsed.ToString());
     }
 
     private static T OnThread<T>(int stackSize, Func<T> work)

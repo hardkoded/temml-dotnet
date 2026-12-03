@@ -38,7 +38,6 @@ public static class TemmlRenderer
         TemmlOptions? options = null
     )
     {
-        var settings = new Settings(options) { Macros = new TemmlMacroDictionary() };
         if (expression is null)
         {
             throw new ArgumentNullException(
@@ -49,6 +48,8 @@ public static class TemmlRenderer
 
         return LargeStack.Run(_ =>
         {
+            // Made here so a retry does not see what the first attempt defined.
+            var settings = new Settings(options) { Macros = new TemmlMacroDictionary() };
             var parser = new Parser(expression, settings, true);
             // Blank out any \df@tag to avoid spurious "Duplicate \tag" errors
             parser.Gullet.Macros.Current.Remove("\\df@tag");

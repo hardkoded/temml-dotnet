@@ -194,7 +194,16 @@ internal sealed class MacroExpander : ITemmlMacroContext
         } while (depth != 0 || isDelimited);
 
         // If the argument has the form '{<nested tokens>}', the outermost braces are removed.
-        if (start.Text == "{" && tokens.Count > 0 && tokens[tokens.Count - 1].Text == "}")
+        // Upstream throws a TypeError here for an empty argument delimited by "{", as in
+        // \def\x#1#{y}\x{b}.
+        if (start.Text == "{" && tokens.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Cannot read properties of undefined (reading 'text')"
+            );
+        }
+
+        if (start.Text == "{" && tokens[tokens.Count - 1].Text == "}")
         {
             tokens.RemoveAt(tokens.Count - 1);
             if (tokens.Count > 0)

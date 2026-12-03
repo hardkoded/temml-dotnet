@@ -15,6 +15,21 @@ internal static class DelimiterFunction
         "\\right",
     };
 
+    // Metrics of the different sizes. Found by looking at TeX's output of
+    // $\bigl| // \Bigl| \biggl| \Biggl| \showlists$
+    // Used to create stacked delimiters of appropriate sizes in makeSizedDelim.
+    private static readonly double[] SizeToMaxHeight = [0, 1.2, 1.8, 2.4, 3.0];
+
+    private static readonly HashSet<string> NeedExplicitStretch = new(StringComparer.Ordinal)
+    {
+        "/",
+        "\\",
+        "\\backslash",
+        "∖",
+        "\\vert",
+        "|",
+    };
+
     /// <summary>Maps to delimiterSizes.</summary>
     internal static Dictionary<string, (string Mclass, int Size)> DelimiterSizes { get; } =
         new(StringComparer.Ordinal)
@@ -166,6 +181,334 @@ internal static class DelimiterFunction
 
     internal static void Register(BuiltinRegistrar registrar)
     {
-        // To be ported from src/functions/delimiter.js.
+        registrar.DefineFunction<DelimSizingParseNode>(
+            "delimsizing",
+            [
+                "\\bigl",
+                "\\Bigl",
+                "\\biggl",
+                "\\Biggl",
+                "\\bigr",
+                "\\Bigr",
+                "\\biggr",
+                "\\Biggr",
+                "\\bigm",
+                "\\Bigm",
+                "\\biggm",
+                "\\Biggm",
+                "\\big",
+                "\\Big",
+                "\\bigg",
+                "\\Bigg",
+            ],
+            new FunctionProps { NumArgs = 1, ArgTypes = [ArgType.Primitive] },
+            DelimSizingHandler,
+            DelimSizingBuilder
+        );
+
+        registrar.DefineFunction(
+            "leftright-right",
+            ["\\right"],
+            new FunctionProps { NumArgs = 1, ArgTypes = [ArgType.Primitive] },
+            (context, args, optArgs) =>
+                new LeftRightRightParseNode
+                {
+                    Mode = context.Parser.Mode,
+                    Delim = CheckDelimiter(args[0], context.FuncName).Text!,
+                }
+        );
+
+        registrar.DefineFunction<LeftRightParseNode>(
+            "leftright",
+            ["\\left"],
+            new FunctionProps { NumArgs = 1, ArgTypes = [ArgType.Primitive] },
+            LeftRightHandler,
+            (group, style) =>
+                FencedRow(group.Body, group.Left, group.Right, group.Mode, true, style)
+        );
+
+        registrar.DefineFunction<DelimiterParseNode>(
+            "delimiter",
+            LeftToRight.Keys.ToArray(),
+            new FunctionProps
+            {
+                NumArgs = 0,
+                AllowedInText = true,
+                AllowedInMath = true,
+                AllowedInArgument = true,
+            },
+            DelimiterHandler,
+            (group, style) =>
+                FencedRow(group.Body, group.Left, group.Right, group.Mode, false, style)
+        );
+
+        registrar.DefineFunction<MiddleParseNode>(
+            "middle",
+            ["\\middle"],
+            new FunctionProps { NumArgs = 1, ArgTypes = [ArgType.Primitive] },
+            (context, args, optArgs) =>
+            {
+                var delim = CheckDelimiter(args[0], context.FuncName);
+                if (context.Parser.LeftrightDepth == 0)
+                {
+                    throw new ParseError("\\middle without preceding \\left", delim);
+                }
+
+                return new MiddleParseNode { Mode = context.Parser.Mode, Delim = delim.Text! };
+            },
+            (group, style) =>
+            {
+                var textNode = BuildMathML.MakeText(group.Delim, group.Mode);
+                var middleNode = new MathNode("mo", [textNode]);
+                middleNode.SetAttribute("stretchy", "true");
+                middleNode.SetAttribute("form", "infix");
+                if (textNode.Text != "/")
+                {
+                    // MathML gives 5/18em spacing to each <mo> element.
+                    // \middle should get delimiter spacing instead.
+                    middleNode.SetAttribute("lspace", "0.05em");
+                    middleNode.SetAttribute("rspace", "0.05em");
+                }
+
+                return middleNode;
+            }
+        );
+    }
+
+    // Maps to checkDelimiter. A < or > is replaced in the node itself.
+    private static ParseNode CheckDelimiter(ParseNode delim, string funcName)
+    {
+        if (delim is OrdGroupParseNode { Body.Count: 1 } group)
+        {
+            delim = group.Body[0]; // Unwrap the braces
+        }
+
+        var symDelim = ParseNodeAsserts.CheckSymbolNodeType(delim);
+        if (symDelim is null)
+        {
+            throw new ParseError("Invalid delimiter type '" + delim.Type + "'", delim);
+        }
+
+        if (symDelim.Text is not { } text || !Delimiters.Contains(text))
+        {
+            throw new ParseError(
+                "Invalid delimiter '"
+                    + (symDelim.Text ?? "undefined")
+                    + "' after '"
+                    + funcName
+                    + "'",
+                delim
+            );
+        }
+
+        // If a character is not in the MathML operator dictionary, it will not stretch.
+        // Replace such characters w/characters that will stretch.
+        if (text is "<" or "\\lt")
+        {
+            symDelim.Text = "⟨";
+        }
+
+        if (text is ">" or "\\gt")
+        {
+            symDelim.Text = "⟩";
+        }
+
+        return symDelim;
+    }
+
+    private static MathNode MakeFenceMo(string delim, TemmlMode mode, string form, bool isStretchy)
+    {
+        var text = delim == "." ? string.Empty : delim;
+        var node = new MathNode("mo", [BuildMathML.MakeText(text, mode)]);
+        node.SetAttribute("fence", "true");
+        node.SetAttribute("form", form);
+        node.SetAttribute("stretchy", isStretchy ? "true" : "false");
+        return node;
+    }
+
+    // The builder shared by "leftright" and "delimiter" nodes.
+    private static MathDomNode FencedRow(
+        List<ParseNode> body,
+        string left,
+        string right,
+        TemmlMode mode,
+        bool isStretchy,
+        Style style
+    )
+    {
+        var inner = BuildMathML.BuildExpression(body, style);
+
+        inner.Insert(0, MakeFenceMo(left, mode, "prefix", isStretchy));
+
+        var rightNode = MakeFenceMo(right, mode, "postfix", isStretchy);
+        if (body.Count > 0 && body[body.Count - 1] is ColorParseNode { IsTextColor: false } color)
+        {
+            rightNode.SetAttribute("mathcolor", color.Color);
+        }
+
+        inner.Add(rightNode);
+
+        return BuildMathML.MakeRow(inner);
+    }
+
+    private static ParseNode DelimSizingHandler(
+        FunctionContext context,
+        ParseNode[] args,
+        ParseNode?[] optArgs
+    )
+    {
+        var delim = CheckDelimiter(args[0], context.FuncName);
+        var (mclass, size) = DelimiterSizes[context.FuncName];
+        var delimNode = new DelimSizingParseNode
+        {
+            Mode = context.Parser.Mode,
+            Size = size,
+            Mclass = mclass,
+            Delim = delim.Text!,
+        };
+        var nextToken = context.Parser.Fetch().Text;
+        if (nextToken is not ("^" or "_"))
+        {
+            return delimNode;
+        }
+
+        // Chromium mis-renders a sized delim if it is the base of a supsub.
+        // So wrap it in a ordgroup.
+        return new OrdGroupParseNode
+        {
+            Mode = TemmlMode.Math,
+            Body = [delimNode, new OrdGroupParseNode { Mode = TemmlMode.Math }],
+        };
+    }
+
+    private static MathDomNode DelimSizingBuilder(DelimSizingParseNode group, Style style)
+    {
+        var delim = group.Delim == "." ? string.Empty : group.Delim;
+        var node = new MathNode("mo", [BuildMathML.MakeText(delim, group.Mode)]);
+
+        if (group.Mclass is "mopen" or "mclose")
+        {
+            // Only some of the delimsizing functions act as fences, and they
+            // return "mopen" or "mclose" mclass.
+            node.SetAttribute("fence", "true");
+        }
+        else
+        {
+            // Explicitly disable fencing if it's not a fence, to override the
+            // defaults.
+            node.SetAttribute("fence", "false");
+        }
+
+        if (
+            NeedExplicitStretch.Contains(delim)
+            || delim.IndexOf("arrow", StringComparison.Ordinal) > -1
+        )
+        {
+            // We have to explicitly set stretchy to true.
+            node.SetAttribute("stretchy", "true");
+        }
+
+        node.SetAttribute("symmetric", "true"); // Needed for tall arrows in Firefox.
+        var height = JsNumber.ToString(SizeToMaxHeight[group.Size]) + "em";
+        node.SetAttribute("minsize", height);
+        node.SetAttribute("maxsize", height);
+        return node;
+    }
+
+    private static ParseNode LeftRightHandler(
+        FunctionContext context,
+        ParseNode[] args,
+        ParseNode?[] optArgs
+    )
+    {
+        var delim = CheckDelimiter(args[0], context.FuncName);
+
+        var parser = context.Parser;
+        ++parser.LeftrightDepth;
+        var body = parser.ParseExpression(false, "\\right", true);
+        var nextToken = parser.Fetch();
+        while (nextToken.Text == "\\middle")
+        {
+            parser.Consume();
+            var middle = parser.Fetch().Text;
+            if (Symbols.Get(TemmlMode.Math, middle) is null)
+            {
+                throw new ParseError("Invalid delimiter '" + middle + "' after '\\middle'");
+            }
+
+            CheckDelimiter(new AtomParseNode { Mode = TemmlMode.Math, Text = middle }, "\\middle");
+            body.Add(new MiddleParseNode { Mode = TemmlMode.Math, Delim = middle });
+            parser.Consume();
+            body.AddRange(parser.ParseExpression(false, "\\right", true));
+            nextToken = parser.Fetch();
+        }
+
+        --parser.LeftrightDepth;
+        parser.Expect("\\right", false);
+        var right = ParseNodeAsserts.AssertNodeType<LeftRightRightParseNode>(
+            parser.ParseFunction()
+        );
+        return new LeftRightParseNode
+        {
+            Mode = parser.Mode,
+            Body = body,
+            Left = delim.Text!,
+            Right = right.Delim,
+            IsStretchy = true,
+        };
+    }
+
+    private static ParseNode DelimiterHandler(
+        FunctionContext context,
+        ParseNode[] args,
+        ParseNode?[] optArgs
+    )
+    {
+        var parser = context.Parser;
+        var funcName = context.FuncName;
+        if (parser.Mode == TemmlMode.Text)
+        {
+            return new TextOrdParseNode
+            {
+                Mode = TemmlMode.Text,
+                Text = funcName,
+                Loc = context.Token!.Loc,
+            };
+        }
+
+        if (!parser.Settings.WrapDelimiterPairs)
+        {
+            // Treat this token as an ordinary symbol.
+            return new AtomParseNode
+            {
+                Mode = TemmlMode.Math,
+                Family = "open",
+                Loc = context.Token!.Loc,
+                Text = funcName,
+            };
+        }
+
+        // Otherwise, try to wrap a pair of delimiters with an <mrow>.
+        var rightDelim = LeftToRight[funcName];
+
+        // Parse the inner expression, looking for the corresponding right delimiter.
+        var body = parser.ParseExpression(false, rightDelim, false);
+        if (parser.Fetch().Text != rightDelim)
+        {
+            // We were unable to find a matching right delimiter.
+            // Throw control back to renderToMathMLTree.
+            // It will reparse the entire expression with wrapDelimiterPairs set to false.
+            throw new ParseError("Unmatched delimiter");
+        }
+
+        parser.Consume();
+
+        return new DelimiterParseNode
+        {
+            Mode = parser.Mode,
+            Body = body,
+            Left = funcName,
+            Right = rightDelim,
+        };
     }
 }

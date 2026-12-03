@@ -28,6 +28,7 @@ Every assertion title of `test/unit-test.cjs` is a test method under `tests/Temm
 | Upstream test | Difference |
 | --- | --- |
 | Symbol lookup should ignore Object.prototype properties; \\newcommand/\\renewcommand should not mistake a polluted Object.prototype key for an existing symbol; Settings should not inherit settings from a polluted Object.prototype | Nothing is polluted. The same inputs and expected results are checked. |
+| Symbol lookup should ignore Object.prototype properties (`\\text{\\temmlProtoPollutionTest}` does not parse) | Upstream fails only because the polluted key is found in its table of functions. The port parses the input with `ThrowOnError`. |
 | An invalid function name should throw when throwOnError is true | Upstream passes a function to `toNotParse`, which fails whatever the input. The port parses the input with `ThrowOnError`. |
 | A parser taking String objects should ... | .NET has no `String` objects; plain strings are used. |
 | Tests that read parse nodes or MathML nodes | `TreeValue` reads members by their upstream names with reflection. |

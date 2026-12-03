@@ -9,6 +9,7 @@ namespace Temml.Tests.UnitTest;
 /// <summary>
 /// Maps to <c>test/unit-test.cjs</c>, from "operatorname should work".
 /// </summary>
+[Collection(SymbolTableSnapshot.Collection)]
 public sealed class SymbolsAndSafetyTests
 {
     // operatorname should work
@@ -61,7 +62,9 @@ public sealed class SymbolsAndSafetyTests
     {
         var pollutedKey = @"\temmlProtoPollutionTest";
         Expect.ToNotParse(pollutedKey);
-        Expect.ToNotParse(@"\text{\temmlProtoPollutionTest}");
+        // Upstream gets this from the polluted object, through a lookup in its table of functions. Without the
+        // pollution, upstream parses an unsupported command inside \text, which only fails with ThrowOnError.
+        Expect.ToNotParse(@"\text{\temmlProtoPollutionTest}", ThrowOnErrorSettings());
         Expect.ToParse(@"\alpha");
         Expect.ToParse(@"\text{\yen}");
     }
@@ -81,6 +84,7 @@ public sealed class SymbolsAndSafetyTests
         // symbols.math/symbols.text are created via Object.create(null), so writing
         // an entry under a key like "__proto__" or "constructor" is just an ordinary
         // own property on that lookup table. It cannot reach Object.prototype.
+        using var snapshot = new SymbolTableSnapshot();
         TemmlRenderer.DefineSymbol(TemmlMode.Math, "rel", "≡", "__proto__", true);
         TemmlRenderer.DefineSymbol(TemmlMode.Math, "rel", null, "constructor");
         TemmlRenderer.DefineSymbol(TemmlMode.Text, "textord", null, "prototype");

@@ -4,11 +4,36 @@
 
 namespace Temml;
 
-/// <summary>Maps to src/functions/hbox.js.</summary>
+/// <summary>
+/// \hbox, provided for compatibility with LaTeX functions that act on a box. It sets textstyle and
+/// prevents a soft line break. Maps to src/functions/hbox.js.
+/// </summary>
 internal static class HBoxFunction
 {
-    internal static void Register(BuiltinRegistrar registrar)
+    internal static void Register(BuiltinRegistrar registrar) =>
+        registrar.DefineFunction<HBoxParseNode>(
+            "hbox",
+            ["\\hbox"],
+            new FunctionProps
+            {
+                NumArgs = 1,
+                ArgTypes = [ArgType.Hbox],
+                AllowedInArgument = true,
+                AllowedInText = false,
+            },
+            (context, args, optArgs) =>
+                new HBoxParseNode
+                {
+                    Mode = context.Parser.Mode,
+                    Body = DefineFunction.OrdArgument(args[0]),
+                },
+            MathMLBuilder
+        );
+
+    private static MathDomNode MathMLBuilder(HBoxParseNode group, Style style)
     {
-        // To be ported from src/functions/hbox.js.
+        var newStyle = style.WithLevel(StyleLevel.Text);
+        var mrow = BuildMathML.BuildExpressionRow(group.Body, newStyle);
+        return BuildMathML.ConsolidateText(mrow);
     }
 }

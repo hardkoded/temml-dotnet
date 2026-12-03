@@ -37,6 +37,10 @@ internal static class UnitTestHelpers
         return tree["classes"].Strings.Contains("temml-error") ? tree : tree["children"];
     }
 
+    /// <summary>Maps to the <c>{ tokens, numArgs }</c> macro objects of the tests.</summary>
+    public static TemmlMacro ExpansionMacro(int numArgs, params string[] tokens) =>
+        new TemmlMacroExpansion(tokens.Select(text => new TemmlToken(text)).ToList(), numArgs);
+
     /// <summary>Maps to <c>markup.replace(mathTagRegEx, "")</c>.</summary>
     public static string StripMathTags(string markup) =>
         Regex.Replace(markup, "</?math>", string.Empty, RegexOptions.None, Expect.MatchTimeout);

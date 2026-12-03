@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Finds the math delimiters in an HTML page and renders them.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Temml.AngleSharp/Temml.AngleSharp.csproj" />
+    </ItemGroup>
+</Project>

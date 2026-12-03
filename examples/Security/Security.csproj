@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Renders TeX from an untrusted source.</Description>
+    </PropertyGroup>
+</Project>

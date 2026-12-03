@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Render TeX math into an AngleSharp document, with auto-render. A .NET port of Temml.</Description>
+        <IsPackable>true</IsPackable>
+        <PackageTags>temml;tex;latex;mathml;math;anglesharp;html</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <RootNamespace>Temml.Dom</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Temml.AngleSharp.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Temml/Temml.csproj" />
+        <PackageReference Include="AngleSharp" Version="1.8.5" />
+    </ItemGroup>
+</Project>

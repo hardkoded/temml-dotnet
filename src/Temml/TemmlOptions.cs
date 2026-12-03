@@ -48,4 +48,7 @@ public class TemmlOptions
 
     /// <summary>The largest number of macro expansions.</summary>
     public int MaxExpand { get; set; } = 1000;
+
+    /// <summary>A shallow copy of the same type, for the callers that override a setting.</summary>
+    internal TemmlOptions Clone() => (TemmlOptions)MemberwiseClone();
 }

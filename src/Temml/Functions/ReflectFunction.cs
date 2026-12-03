@@ -4,11 +4,26 @@
 
 namespace Temml;
 
-/// <summary>Maps to src/functions/reflect.js.</summary>
+/// <summary>\reflectbox. Maps to src/functions/reflect.js.</summary>
 internal static class ReflectFunction
 {
-    internal static void Register(BuiltinRegistrar registrar)
-    {
-        // To be ported from src/functions/reflect.js.
-    }
+    internal static void Register(BuiltinRegistrar registrar) =>
+        registrar.DefineFunction<ReflectParseNode>(
+            "reflect",
+            ["\\reflectbox"],
+            new FunctionProps
+            {
+                NumArgs = 1,
+                ArgTypes = [ArgType.Hbox],
+                AllowedInText = true,
+            },
+            (context, args, optArgs) =>
+                new ReflectParseNode { Mode = context.Parser.Mode, Body = args[0] },
+            (group, style) =>
+            {
+                var node = BuildMathML.BuildGroup(group.Body, style);
+                node.Style["transform"] = "scaleX(-1)";
+                return node;
+            }
+        );
 }

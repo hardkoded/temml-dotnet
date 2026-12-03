@@ -9,6 +9,21 @@ internal static class EnvTagFunction
 {
     internal static void Register(BuiltinRegistrar registrar)
     {
-        // To be ported from src/functions/envTag.js.
+        registrar.DefineFunction<EnvTagParseNode>(
+            "envTag",
+            ["\\env@tag"],
+            new FunctionProps { NumArgs = 1, ArgTypes = [ArgType.Math] },
+            (context, args, optArgs) =>
+                new EnvTagParseNode { Mode = context.Parser.Mode, Body = args[0] },
+            (group, style) => new MathNode("mrow")
+        );
+
+        registrar.DefineFunction<NoTagParseNode>(
+            "noTag",
+            ["\\env@notag"],
+            new FunctionProps { NumArgs = 0 },
+            (context, args, optArgs) => new NoTagParseNode { Mode = context.Parser.Mode },
+            (group, style) => new MathNode("mrow")
+        );
     }
 }

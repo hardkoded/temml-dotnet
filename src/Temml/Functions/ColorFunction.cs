@@ -27,6 +27,8 @@ internal static class ColorFunction
 
     private static readonly Regex XColorHtmlRegEx = JsRegex.Create(@"^[a-fA-F0-9]{6}\z");
 
+    private static readonly Regex ColorNameRegEx = JsRegex.Create(@"^[A-Za-z]+\z");
+
     // Colors from Tables 4.1 and 4.2 of the xcolor package. The last entries are what upstream's plain
     // object inherits, which a color name can reach.
     private static readonly Dictionary<string, string> XColors = new(StringComparer.Ordinal)
@@ -217,6 +219,125 @@ internal static class ColorFunction
 
     internal static void Register(BuiltinRegistrar registrar)
     {
-        // To be ported from src/functions/color.js.
+        registrar.DefineFunction<ColorParseNode>(
+            "color",
+            ["\\textcolor"],
+            new FunctionProps
+            {
+                NumArgs = 2,
+                NumOptionalArgs = 1,
+                AllowedInText = true,
+                ArgTypes = [ArgType.Raw, ArgType.Raw, ArgType.Original],
+            },
+            (context, args, optArgs) =>
+            {
+                var color = ParseColor(context, args, optArgs);
+                return new ColorParseNode
+                {
+                    Mode = context.Parser.Mode,
+                    Color = color,
+                    IsTextColor = true,
+                    Body = DefineFunction.OrdArgument(args[1]),
+                };
+            },
+            MathMLBuilder
+        );
+
+        registrar.DefineFunction<ColorParseNode>(
+            "color",
+            ["\\color"],
+            new FunctionProps
+            {
+                NumArgs = 1,
+                NumOptionalArgs = 1,
+                AllowedInText = true,
+                ArgTypes = [ArgType.Raw, ArgType.Raw],
+            },
+            (context, args, optArgs) =>
+            {
+                var color = ParseColor(context, args, optArgs);
+
+                // Parse out the implicit body that should be colored.
+                var body = context.Parser.ParseExpression(true, context.BreakOnTokenText, true);
+
+                return new ColorParseNode
+                {
+                    Mode = context.Parser.Mode,
+                    Color = color,
+                    IsTextColor = false,
+                    Body = body,
+                };
+            },
+            MathMLBuilder
+        );
+
+        // No mathmlBuilder. The point of \definecolor is to set a macro.
+        registrar.DefineFunction(
+            "color",
+            ["\\definecolor"],
+            new FunctionProps
+            {
+                NumArgs = 3,
+                AllowedInText = true,
+                ArgTypes = [ArgType.Raw, ArgType.Raw, ArgType.Raw],
+            },
+            (context, args, optArgs) =>
+            {
+                var name = RawString(args[0]);
+                if (!ColorNameRegEx.IsMatch(name))
+                {
+                    throw new ParseError("Color name must be latin letters.", context.Token);
+                }
+
+                var model = RawString(args[1]);
+                if (model is not ("HTML" or "RGB" or "rgb"))
+                {
+                    throw new ParseError("Color model must be HTML, RGB, or rgb.", context.Token);
+                }
+
+                var color = ColorFromSpec(model, RawString(args[2]));
+                context.Parser.Gullet.Macros.Set(
+                    "\\\\color@" + name,
+                    new TemmlMacro(new TemmlMacroExpansion([new TemmlToken(color)]))
+                );
+                return new InternalParseNode { Mode = context.Parser.Mode };
+            }
+        );
+    }
+
+    private static string RawString(ParseNode? node) =>
+        ParseNodeAsserts.AssertNodeType<RawParseNode>(node).String;
+
+    // The color of \textcolor and \color: a color name or HTML value, or a specification in the model
+    // of the optional argument.
+    private static string ParseColor(
+        FunctionContext context,
+        ParseNode[] args,
+        ParseNode?[] optArgs
+    )
+    {
+        var model = optArgs[0] is null ? null : RawString(optArgs[0]);
+        return string.IsNullOrEmpty(model)
+            ? ValidateColor(RawString(args[0]), context.Parser.Gullet.Macros, context.Token)
+            : ColorFromSpec(model!, RawString(args[0]));
+    }
+
+    private static MathDomNode MathMLBuilder(ColorParseNode group, Style style)
+    {
+        // In LaTeX, color is not supposed to change the spacing of any node.
+        // So instead of wrapping the group in an <mstyle>, we apply
+        // the color individually to each node and return a document fragment.
+        var expr = BuildMathML.BuildExpression(group.Body, style.WithColor(group.Color));
+        if (expr.Count == 0)
+        {
+            expr.Add(new MathNode("mrow"));
+        }
+
+        foreach (var node in expr)
+        {
+            node.Style["color"] = group.Color;
+        }
+
+        return MathMLTree.NewDocumentFragment(expr);
     }
 }

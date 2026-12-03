@@ -4,7 +4,7 @@
 
 namespace Temml;
 
-/// <summary>Maps to src/functions/ordgroup.js.</summary>
+/// <summary>The builder of groups. Maps to src/functions/ordgroup.js.</summary>
 internal static class OrdGroupFunction
 {
     internal static void Register(BuiltinRegistrar registrar) =>

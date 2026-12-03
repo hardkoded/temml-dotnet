@@ -220,13 +220,13 @@ internal static class AutoRender
             return null;
         }
 
-        var fragment = document.CreateDocumentFragment();
+        var nodes = new List<INode>();
 
         foreach (var segment in data)
         {
             if (!segment.IsMath)
             {
-                fragment.AppendChild(document.CreateTextNode(segment.Data));
+                nodes.Add(document.CreateTextNode(segment.Data));
                 continue;
             }
 
@@ -250,13 +250,16 @@ internal static class AutoRender
                     "Temml auto-render: Failed to parse `" + segment.Data + "` with ",
                     error
                 );
-                fragment.AppendChild(document.CreateTextNode(segment.RawData));
+                nodes.Add(document.CreateTextNode(segment.RawData));
                 continue;
             }
 
-            fragment.AppendChild(span);
+            nodes.Add(span);
         }
 
+        // Appended together: in AngleSharp, appending elements to a fragment one at a time takes quadratic time.
+        var fragment = document.CreateDocumentFragment();
+        fragment.Append(nodes.ToArray());
         return fragment;
     }
 

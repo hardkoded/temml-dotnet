@@ -139,9 +139,13 @@ internal static class ReferencePostProcess
                 yield return element;
             }
 
-            for (var child = element.Children.Length - 1; child >= 0; child--)
+            // ChildNodes, because each access to Children walks all of them again.
+            for (var index = element.ChildNodes.Length - 1; index >= 0; index--)
             {
-                pending.Push(element.Children[child]);
+                if (element.ChildNodes[index] is IElement child)
+                {
+                    pending.Push(child);
+                }
             }
         }
     }

@@ -55,3 +55,6 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Release notes pages of the docs site (the Release build output rule above matches the folder name).
+!docs-site/src/content/docs/releases/

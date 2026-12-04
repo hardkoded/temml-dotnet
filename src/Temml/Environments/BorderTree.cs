@@ -23,7 +23,8 @@ internal static class BorderTree
             );
         }
 
-        Shift(body[0]); // dispose of top left cell
+        var topLeft = Shift(body[0]); // TeX places this cell left of the headings.
+        var hasTopLeft = BodyOf(topLeft).Count > 0;
 
         // Upstream's new Array(body.length - 2) throws a RangeError for a single row.
         if (body.Count < 2)
@@ -47,6 +48,35 @@ internal static class BorderTree
 
         // Create an array for the top row
         var topRowBody = new List<List<ParseNode>>(body.Count) { new(body[0]) };
+
+        // Create a top section for the left column. It holds the top left cell
+        // plus a \vphantom of the headings, to match the heading row height.
+        // Its \hphantom rows match the row count of the right top section and
+        // make it at least as wide as the left column.
+        var leftTopBody = new List<List<ParseNode>>(body.Count);
+        for (var i = 0; i < body.Count; i++)
+        {
+            leftTopBody.Add([]);
+        }
+
+        if (hasTopLeft)
+        {
+            leftTopBody[0].Add(topLeft!);
+            leftTopBody[0].Add(VPhantom(new List<ParseNode>(topRowBody[0])));
+            for (var i = 1; i < body.Count; i++)
+            {
+                var label = leftColumnBody[i - 1][0];
+                leftTopBody[i].Add(HPhantom(BodyOf(label)));
+                leftTopBody[i].Add(HPhantom([]));
+            }
+
+            if (topRowBody[0].Count > 0)
+            {
+                // Make the heading row at least as tall as the top left cell.
+                topRowBody[0][0] = OrdGroup([topRowBody[0][0], VPhantom([topLeft!])]);
+            }
+        }
+
         // Copy the rest of the pmatrix, but squashed via \hphantom
         for (var i = 1; i < body.Count; i++)
         {
@@ -66,26 +96,8 @@ internal static class BorderTree
         }
 
         // Now wrap the arrays in the proper parse nodes.
-        var leftColumn = NewArray(
-            leftColumnBody,
-            [new ArrayColumn { Type = "align", Align = "c" }],
-            new Measurement(0.04, "em")
-        );
-
-        var topRow = NewArray(
-            topRowBody,
-            Enumerable
-                .Repeat(new ArrayColumn { Type = "align", Align = "c" }, topRowBody.Count)
-                .ToList(),
-            null
-        );
-
-        var topWrapper = new StylingParseNode
-        {
-            Mode = TemmlMode.Math,
-            ScriptLevel = "text", // Must set this explicitly.
-            Body = [topRow], // Default level is "script".
-        };
+        var leftColumn = NewArray(leftColumnBody, 1, new Measurement(0.04, "em"));
+        var topRow = NewArray(topRowBody, topRowBody.Count, null);
 
         var container = new LeftRightParseNode
         {
@@ -96,28 +108,60 @@ internal static class BorderTree
             RightColor = null,
         };
 
-        var opBase = new OpParseNode // The base of a TeX \overset
+        var mover = Overset([container], topRow);
+
+        if (!hasTopLeft)
+        {
+            return OrdGroup([leftColumn, mover]);
+        }
+
+        // Stack the top left cell over the left column, the same way the headings
+        // are stacked over the {pmatrix}. The base includes a \vphantom of the
+        // delimited {pmatrix}, so both stacks have the same base height and thus
+        // the same gap between base and top section.
+        // Keep the base body to a single node. Otherwise supsub.js builds the
+        // base as an <mo>, and an HTML parser turns the <mo>'s children into HTML.
+        var leftTop = NewArray(leftTopBody, 1, new Measurement(0.04, "em"));
+        var leftBase = OrdGroup([leftColumn, VPhantom([container])]);
+        var leftMover = Overset([leftBase], leftTop);
+
+        return OrdGroup([leftMover, mover]);
+    }
+
+    // The MathML equivalent of TeX \overset.
+    // It keeps the base aligned with the math centerline.
+    private static SupSubParseNode Overset(List<ParseNode> baseBody, ParseNode sup) =>
+        new()
         {
             Mode = TemmlMode.Math,
-            Limits = true,
-            AlwaysHandleSupSub = true,
-            ParentIsSupSub = true,
-            Symbol = false,
-            SuppressBaseShift = true,
-            Body = [container],
-        };
-
-        var mover = new SupSubParseNode // We're using the MathML equivalent
-        {
-            Mode = TemmlMode.Math, // of TeX \overset.
             Stack = true,
-            Base = opBase, // That keeps the {pmatrix} aligned with
-            Sup = topWrapper, // the math centerline.
+            Base = new OpParseNode // The base of a TeX \overset
+            {
+                Mode = TemmlMode.Math,
+                Limits = true,
+                AlwaysHandleSupSub = true,
+                ParentIsSupSub = true,
+                Symbol = false,
+                SuppressBaseShift = true,
+                Body = baseBody,
+            },
+            Sup = new StylingParseNode
+            {
+                Mode = TemmlMode.Math,
+                ScriptLevel = "text", // Must set this explicitly.
+                Body = [sup], // Default level is "script".
+            },
             Sub = null,
         };
 
-        return OrdGroup([leftColumn, mover]);
-    }
+    private static List<ParseNode> BodyOf(ParseNode? node) =>
+        node is OrdGroupParseNode group ? group.Body : [];
+
+    private static VPhantomParseNode VPhantom(List<ParseNode> body) =>
+        new() { Mode = TemmlMode.Math, Body = OrdGroup(body) };
+
+    private static HPhantomParseNode HPhantom(List<ParseNode> body) =>
+        new() { Mode = TemmlMode.Math, Body = OrdGroup(body) };
 
     private static OrdGroupParseNode OrdGroup(List<ParseNode> body) =>
         new()
@@ -157,14 +201,16 @@ internal static class BorderTree
 
     private static ArrayParseNode NewArray(
         List<List<ParseNode>> body,
-        List<ArrayColumn> cols,
+        int numCols,
         Measurement? arraycolsep
     ) =>
         new()
         {
             Mode = TemmlMode.Math,
             Body = body,
-            Cols = cols,
+            Cols = Enumerable
+                .Repeat(new ArrayColumn { Type = "align", Align = "c" }, numCols)
+                .ToList(),
             RowGaps = Enumerable.Repeat<Measurement?>(null, body.Count - 1).ToList(),
             HLinesBeforeRow = Enumerable
                 .Range(0, body.Count + 1)

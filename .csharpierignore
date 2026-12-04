@@ -1,0 +1,6 @@
+# Build output and generated files.
+**/bin/
+**/obj/
+artifacts/
+docs-site/
+tests/Temml.Tests/Fixtures/

@@ -1,0 +1,67 @@
+{
+  "upstream": "https://github.com/ronkok/Temml",
+  "version": "0.14.0",
+  "distSha256": "e251fc7715b05c8b9c71f97834d4cae08e172c8734f3504f6ca1139cc59ff15e",
+  "cases": 4546,
+  "renderings": 32004,
+  "optionSets": {
+    "display": {
+      "displayMode": true
+    },
+    "strict": {
+      "strict": true
+    },
+    "trust": {
+      "trust": true
+    },
+    "colorIsTextColor": {
+      "colorIsTextColor": true
+    },
+    "annotate": {
+      "annotate": true
+    },
+    "xml": {
+      "xml": true
+    },
+    "wrapTex": {
+      "wrap": "tex"
+    },
+    "wrapEquals": {
+      "wrap": "="
+    },
+    "leqno": {
+      "displayMode": true,
+      "leqno": true
+    },
+    "combined": {
+      "annotate": true,
+      "displayMode": true,
+      "wrap": "tex",
+      "xml": true
+    },
+    "errorColor": {
+      "errorColor": "#123456"
+    },
+    "maxSize": {
+      "maxSize": [
+        0.5,
+        0.5
+      ]
+    },
+    "maxExpand": {
+      "maxExpand": 3
+    }
+  },
+  "skipped": [
+    "coverage/f3000c158235 \"\\\\@char{a}{b}{c}\": Error: Expected node of type textord, but got node of type mathord",
+    "extra/8c32b3e58070 \"x^\": TypeError: Cannot read properties of null (reading 'type')",
+    "extra/a298282641db \"x^\": TypeError: Cannot read properties of null (reading 'type')",
+    "extra/a8c1333c5a00 \"x_\": TypeError: Cannot read properties of null (reading 'type')",
+    "extra/c75350d1238d \"x_\": TypeError: Cannot read properties of null (reading 'type')",
+    "unit-test/0b1017f4ee53 \"\\\\char\\\"\": Error: Expected node of type textord, but got node of type mathord",
+    "unit-test/2fe77cbe943e \"x^\": TypeError: Cannot read properties of null (reading 'type')",
+    "unit-test/5e14fa3f09ab \"\\\\frac2^34\": TypeError: Cannot read properties of null (reading 'type')",
+    "unit-test/7001415b5d5f \"\\\\frac^234\": TypeError: Cannot read properties of null (reading 'type')",
+    "unit-test/ff4137daa859 \"x_\": TypeError: Cannot read properties of null (reading 'type')"
+  ]
+}

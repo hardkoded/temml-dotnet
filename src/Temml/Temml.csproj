@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Convert TeX math to MathML. A .NET port of Temml.</Description>
+        <IsPackable>true</IsPackable>
+        <PackageTags>temml;tex;latex;mathml;math</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Assets\*" LogicalName="Temml.Assets.%(Filename)%(Extension)" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Temml.Tests" />
+        <InternalsVisibleTo Include="Temml.AngleSharp" />
+    </ItemGroup>
+    <!--
+    Installs the Husky.Net git hooks (.husky/) for contributors on restore/build.
+    Skipped in CI (CI=true or HUSKY=0) and when the checkout has no .git directory.
+  -->
+    <Target
+        Name="Husky"
+        BeforeTargets="Restore;CollectPackageReferences"
+        Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true' AND Exists('$(MSBuildThisFileDirectory)../../.git')"
+    >
+        <Exec
+            Command="dotnet tool restore"
+            WorkingDirectory="$(MSBuildThisFileDirectory)../../"
+            StandardOutputImportance="Low"
+            StandardErrorImportance="High"
+            ContinueOnError="true"
+        />
+        <Exec
+            Command="dotnet husky install"
+            WorkingDirectory="$(MSBuildThisFileDirectory)../../"
+            StandardOutputImportance="Low"
+            StandardErrorImportance="High"
+            ContinueOnError="true"
+        />
+    </Target>
+</Project>

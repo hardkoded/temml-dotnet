@@ -1,0 +1,48 @@
+---
+title: Documentation
+description: Unofficial community .NET port of Temml.
+sidebar:
+  label: Docs
+  order: 0
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Tex from '../../../components/Tex.astro';
+
+Temml for .NET converts TeX math to MathML in C#. It is an unofficial community port of [Temml](https://github.com/ronkok/Temml) by Ron Kok. It ports upstream 0.14.0.
+
+## Quickstart
+
+```bash
+dotnet add package Temml
+```
+
+```csharp
+using Temml;
+
+var mathml = TemmlRenderer.RenderToString(
+    @"x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}",
+    new TemmlOptions { DisplayMode = true }
+);
+
+Console.WriteLine(mathml);
+```
+
+That expression, as MathML in your browser:
+
+<Tex tex={String.raw`x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}`} />
+
+## Guides
+
+<CardGrid>
+  <LinkCard title="Quickstart" href={`${import.meta.env.BASE_URL}quickstart/`} description="Install the package and render an expression." />
+  <LinkCard title="Options" href={`${import.meta.env.BASE_URL}options/`} description="Every TemmlOptions property and its default." />
+  <LinkCard title="Errors" href={`${import.meta.env.BASE_URL}errors/`} description="Error markup and ParseError." />
+  <LinkCard title="Macros and extensions" href={`${import.meta.env.BASE_URL}macros-and-extensions/`} description="Custom macros, preambles, mhchem, physics, and texvc." />
+  <LinkCard title="DOM and auto-render" href={`${import.meta.env.BASE_URL}dom/`} description="Render into an AngleSharp document." />
+  <LinkCard title="Styles and fonts" href={`${import.meta.env.BASE_URL}styles-and-fonts/`} description="The stylesheets and the font a page needs." />
+  <LinkCard title="Security" href={`${import.meta.env.BASE_URL}security/`} description="Render TeX from users." />
+  <LinkCard title="Migrating from upstream" href={`${import.meta.env.BASE_URL}migrating/`} description="JavaScript names and their C# equivalents." />
+  <LinkCard title="Releases" href={`${import.meta.env.BASE_URL}releases/`} description="Release notes for each tagged version." />
+  <LinkCard title="API reference" href={`${import.meta.env.BASE_URL}api/`} description="Generated from the libraries." />
+</CardGrid>

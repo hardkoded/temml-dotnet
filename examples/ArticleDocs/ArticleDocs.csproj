@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Compiles the code blocks of the guides in docs/articles.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Temml.AngleSharp/Temml.AngleSharp.csproj" />
+    </ItemGroup>
+</Project>

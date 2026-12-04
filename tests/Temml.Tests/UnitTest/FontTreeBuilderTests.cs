@@ -1,0 +1,203 @@
+// Copyright (c) 2020 Ron Kok
+// Copyright (c) 2026 Darío Kondratiuk
+// SPDX-License-Identifier: MIT
+
+using static Temml.Tests.UnitTest.UnitTestHelpers;
+
+namespace Temml.Tests.UnitTest;
+
+/// <summary>
+/// Maps to <c>test/unit-test.cjs</c>, from "A font tree-builder should work".
+/// </summary>
+public sealed class FontTreeBuilderTests
+{
+    // A font tree-builder should work
+    [Fact]
+    public void AFontTreeBuilderShouldWork()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbb{R}"));
+        Assert.Equal("<mi>ℝ</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{R}"));
+        Assert.Equal("<mrow><mi mathvariant=\"normal\">R</mi><mspace></mspace></mrow>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\nabla"));
+        Assert.Equal(
+            "<mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">∇</mo>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathord\nabla"));
+        Assert.Equal("<mi mathvariant=\"normal\">∇</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathcal{R}"));
+        Assert.Equal("<mi class=\"mathcal\">ℛ</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathfrak{R}"));
+        Assert.Equal("<mi>ℜ</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\text{R}"));
+        Assert.Equal("<mtext>R</mtext>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\textit{R}"));
+        Assert.Equal("<mtext>𝑅</mtext>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\text{\textit{R}}"));
+        Assert.Equal("<mtext>𝑅</mtext>", markup);
+        var markup1 = StripMathTags(TemmlRenderer.RenderToString(@"\textup{R}"));
+        Assert.Equal("<mtext>R</mtext>", markup1);
+        var markup2 = StripMathTags(TemmlRenderer.RenderToString(@"\textit{\textup{R}}"));
+        Assert.Equal("<mtext>R</mtext>", markup2);
+        var markup3 = StripMathTags(TemmlRenderer.RenderToString(@"\textup{\textit{R}}"));
+        Assert.Equal("<mtext>𝑅</mtext>", markup3);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\text{R\textit{S}T}"));
+        Assert.Equal("<mtext>R𝑆T</mtext>", markup);
+        markup1 = StripMathTags(TemmlRenderer.RenderToString(@"\textmd{R}"));
+        Assert.Equal("<mtext>R</mtext>", markup1);
+        markup2 = StripMathTags(TemmlRenderer.RenderToString(@"\textbf{\textmd{R}}"));
+        Assert.Equal("<mtext>R</mtext>", markup2);
+        markup3 = StripMathTags(TemmlRenderer.RenderToString(@"\textmd{\textbf{R}}"));
+        Assert.Equal("<mtext>𝐑</mtext>", markup3);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\textsf{R}"));
+        Assert.Equal("<mtext>𝖱</mtext>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\textsf{\textit{R}G\textbf{B}}"));
+        Assert.Equal("<mtext>𝘙𝖦𝗕</mtext>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\texttt{R}"));
+        Assert.Equal("<mtext>𝚁</mtext>", markup);
+    }
+
+    // A font tree-builder should render a combination of font and color changes
+    [Fact]
+    public void AFontTreeBuilderShouldRenderACombinationOfFontAndColorChanges()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\textcolor{blue}{\mathbb R}"));
+        Assert.Equal("<mrow><mi style=\"color:#0000FF;\">ℝ</mi></mrow>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbb{\textcolor{blue}{R}}"));
+        Assert.Equal("<mrow><mi style=\"color:#0000FF;\">ℝ</mi></mrow>", markup);
+    }
+
+    // A font tree-builder should render wide characters with <mi> and with the correct font
+    [Fact]
+    public void AFontTreeBuilderShouldRenderWideCharactersWithMiAndWithTheCorrectFont()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString("𝐀"));
+        Assert.Equal("<mi>𝐀</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathord{\text{abc}}"));
+        Assert.Equal("<mi>abc</mi>", markup);
+    }
+
+    // A parser should throw an error when the expression is of the wrong type
+    [Fact]
+    public void AParserShouldThrowAnErrorWhenTheExpressionIsOfTheWrongType()
+    {
+        //  undefined and null
+        Expect.ToNotParse(null!);
+    }
+
+    // A parser should work when the expression is of the correct type
+    [Fact]
+    public void AParserShouldWorkWhenTheExpressionIsOfTheCorrectType()
+    {
+        Expect.ToParse(@"\sqrt{123}");
+        Expect.ToParse(@"\sqrt{123}");
+    }
+
+    // A font tree-builder should render the correct mathvariants
+    [Fact]
+    public void AFontTreeBuilderShouldRenderTheCorrectMathvariants()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"Ax2k\omega\Omega\imath+"));
+        Assert.Contains("<mi>A</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi>x</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mn>2</mn>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi>ω</mi>", markup, StringComparison.Ordinal);
+        // \omega
+        Assert.Contains("<mi mathvariant=\"normal\">Ω</mi>", markup, StringComparison.Ordinal);
+        // \Omega
+        Assert.Contains("<mi>ı</mi>", markup, StringComparison.Ordinal);
+        // \imath
+        Assert.Contains("<mo>+</mo>", markup, StringComparison.Ordinal);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbb{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi>𝔸</mi><mi>𝕩</mi><mn>𝟚</mn><mi>𝕜</mi><mi>ω</mi><mi>Ω</mi><mi>ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{Ax2k\omega\Omega\imath}"));
+        Assert.Equal("<mpadded lspace=\"0\"><mi>Ax2kωΩı</mi></mpadded>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{Ax2k\omega\Omega\imath+}"));
+        Assert.Contains("<mi mathvariant=\"normal\">A</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi mathvariant=\"normal\">x</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mn>2</mn>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi mathvariant=\"normal\">ω</mi>", markup, StringComparison.Ordinal);
+        // \omega
+        Assert.Contains("<mi mathvariant=\"normal\">Ω</mi>", markup, StringComparison.Ordinal);
+        // \Omega
+        Assert.Contains("<mi mathvariant=\"normal\">ı</mi>", markup, StringComparison.Ordinal);
+        // \imath
+        Assert.Contains(
+            "<mo lspace=\"0em\" rspace=\"0em\">+</mo>",
+            markup,
+            StringComparison.Ordinal
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathit{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi>A</mi><mi>x</mi><mstyle style=\"font-style:italic;font-family:Cambria, 'Times New Roman', serif;\"><mn>2</mn></mstyle><mi>k</mi><mi>ω</mi><mi>Ω</mi><mi>ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathit{aaAA2\omega\Omega\imath}"));
+        Assert.Equal("<mi>𝑎𝑎𝐴𝐴2𝜔𝛺ı</mi>", markup);
+        markup = StripMathTags(
+            TemmlRenderer.RenderToString(@"\mathnormal{Ax2k\omega\Omega\imath+}")
+        );
+        Assert.Contains("<mi>A</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi>x</mi>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mn>2</mn>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi>ω</mi>", markup, StringComparison.Ordinal);
+        // \omega
+        Assert.Contains("<mi mathvariant=\"normal\">Ω</mi>", markup, StringComparison.Ordinal);
+        // \Omega
+        Assert.Contains("<mi>ı</mi>", markup, StringComparison.Ordinal);
+        // \imath
+        Assert.Contains(
+            "<mo lspace=\"0em\" rspace=\"0em\">+</mo>",
+            markup,
+            StringComparison.Ordinal
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi>𝐀</mi><mi>𝐱</mi><mn>𝟐</mn><mi>𝐤</mi><mi>𝛚</mi><mi>𝛀</mi><mi>ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathcal{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi class=\"mathcal\">𝒜</mi><mi class=\"mathcal\">𝓍</mi><mn>2</mn><mi class=\"mathcal\">𝓀</mi><mi class=\"mathcal\">ω</mi><mi class=\"mathcal\">Ω</mi><mi class=\"mathcal\">ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathfrak{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi>𝔄</mi><mi>𝔵</mi><mn>2</mn><mi>𝔨</mi><mi>ω</mi><mi>Ω</mi><mi>ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathscr{A}"));
+        Assert.Equal("<mi class=\"mathscr\">𝒜</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathsf{Ax2k\omega\Omega\imath+}"));
+        Assert.Equal(
+            "<mrow><mi>𝖠</mi><mi>𝗑</mi><mn>𝟤</mn><mi>𝗄</mi><mi>𝞈</mi><mi>𝝮</mi><mi>ı</mi><mo lspace=\"0em\" rspace=\"0em\">+</mo></mrow>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathsfit{Ab}"));
+        Assert.Equal("<mrow><mi>𝘈</mi><mi>𝘣</mi></mrow>", markup);
+    }
+
+    // A font tree-builder should render text as <mtext>
+    [Fact]
+    public void AFontTreeBuilderShouldRenderTextAsMtext()
+    {
+        var markup = TemmlRenderer.RenderToString(@"\text{for }");
+        Assert.Contains("<mtext>for\u00A0</mtext>", markup, StringComparison.Ordinal);
+    }
+
+    // A font tree-builder should render math within text as side-by-side children
+    [Fact]
+    public void AFontTreeBuilderShouldRenderMathWithinTextAsSideBySideChildren()
+    {
+        var markup = TemmlRenderer.RenderToString(@"\text{graph: $y = mx + b$}");
+        Assert.Contains(
+            "<mi>y</mi><mo>=</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi>",
+            markup,
+            StringComparison.Ordinal
+        );
+    }
+}

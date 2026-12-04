@@ -1,0 +1,20 @@
+<Solution>
+    <Folder Name="/examples/">
+        <Project Path="examples/ArticleDocs/ArticleDocs.csproj" />
+        <Project Path="examples/Assets/Assets.csproj" />
+        <Project Path="examples/AutoRender/AutoRender.csproj" />
+        <Project Path="examples/ErrorHandling/ErrorHandling.csproj" />
+        <Project Path="examples/Macros/Macros.csproj" />
+        <Project Path="examples/Quickstart/Quickstart.csproj" />
+        <Project Path="examples/RenderElement/RenderElement.csproj" />
+        <Project Path="examples/Security/Security.csproj" />
+    </Folder>
+    <Folder Name="/src/">
+        <Project Path="src/Temml.AngleSharp/Temml.AngleSharp.csproj" />
+        <Project Path="src/Temml/Temml.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Temml.AngleSharp.Tests/Temml.AngleSharp.Tests.csproj" />
+        <Project Path="tests/Temml.Tests/Temml.Tests.csproj" />
+    </Folder>
+</Solution>

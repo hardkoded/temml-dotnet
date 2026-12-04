@@ -1,0 +1,12 @@
+---
+import { renderTex } from "../../scripts/render-tex.mjs";
+
+interface Props {
+    tex: string;
+    display?: boolean;
+}
+
+const { tex, display = true } = Astro.props;
+---
+
+<div class="math-output not-content" set:html={renderTex(tex, display)} />

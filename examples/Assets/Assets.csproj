@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Writes the embedded stylesheets and font to a directory.</Description>
+    </PropertyGroup>
+</Project>

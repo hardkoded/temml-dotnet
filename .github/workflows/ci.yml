@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore tools
+        run: dotnet tool restore
+      - name: CSharpier
+        run: dotnet csharpier check .
+      # CSharpier owns whitespace and layout, so dotnet format runs only the style and analyzer passes.
+      - name: Format (style)
+        run: dotnet format style Temml.slnx --verify-no-changes
+      - name: Format (analyzers)
+        run: dotnet format analyzers Temml.slnx --verify-no-changes
+      - name: Build
+        run: dotnet build Temml.slnx -c Release --nologo
+      - name: Check README and docs snippets
+        run: |
+          # The build rewrites the snippets in README.md and docs/articles from examples/*.
+          git diff --exit-code -- '*.md' || { echo "::error::README.md or docs/articles is out of date. Run dotnet build and commit the result."; exit 1; }
+      - name: Test
+        run: dotnet test Temml.slnx -c Release --nologo --blame-hang-timeout 10m --blame-hang-dump-type none

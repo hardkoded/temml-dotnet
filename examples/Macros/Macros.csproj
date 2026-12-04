@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Defines macros, shares them between renders, and uses the bundled extensions.</Description>
+    </PropertyGroup>
+</Project>

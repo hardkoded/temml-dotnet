@@ -141,6 +141,33 @@ internal sealed class MacroExpander : ITemmlMacroContext
     }
 
     /// <summary>
+    /// Check that the first token <c>{</c> is matched by the last token <c>}</c>, so the braces enclose the
+    /// whole argument (<c>{a}</c> or <c>{{a}^{b}}</c>, but not <c>{a}^{b}</c> or <c>{a}{b}</c>).
+    /// Maps to <c>isOneGroup</c> in <c>MacroExpander.js</c>.
+    /// </summary>
+    private static bool IsOneGroup(List<TemmlToken> tokens)
+    {
+        var depth = 0;
+        for (var i = 0; i < tokens.Count - 1; i++)
+        {
+            if (tokens[i].Text == "{")
+            {
+                ++depth;
+            }
+            else if (tokens[i].Text == "}")
+            {
+                --depth;
+                if (depth == 0)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Consume an argument from the token stream, and return its tokens, in reverse order, and the first and
     /// last token. For a delimited parameter it is the shortest balanced sequence followed by the delimiters.
     /// </summary>
@@ -221,7 +248,7 @@ internal sealed class MacroExpander : ITemmlMacroContext
             );
         }
 
-        if (start.Text == "{" && tokens[tokens.Count - 1].Text == "}")
+        if (start.Text == "{" && tokens[tokens.Count - 1].Text == "}" && IsOneGroup(tokens))
         {
             tokens.RemoveAt(tokens.Count - 1);
             if (tokens.Count > 0)

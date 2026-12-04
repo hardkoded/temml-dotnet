@@ -1,9 +1,10 @@
 {
   "upstream": "https://github.com/ronkok/Temml",
   "version": "0.14.0",
-  "distSha256": "e251fc7715b05c8b9c71f97834d4cae08e172c8734f3504f6ca1139cc59ff15e",
-  "cases": 4546,
-  "renderings": 32004,
+  "commit": "46dd8b5",
+  "buildSha256": "72c2cb3399bfbce4fff0dddb77c73be8fe2b573e51325447688797d95468ea31",
+  "cases": 4572,
+  "renderings": 32181,
   "optionSets": {
     "display": {
       "displayMode": true

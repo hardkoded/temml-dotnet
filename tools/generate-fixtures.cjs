@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Generates the golden fixtures of tests/Temml.Tests from upstream Temml. Plain Node 20 or later, no npm packages.
 //
-//   node tools/generate-fixtures.cjs <upstream-checkout> [output-directory]
+//   node tools/generate-fixtures.cjs <upstream-checkout> [output-directory] [commit]
 //
-// The checkout must be Temml 0.14.0 with its sources. The v0.14.0 tag itself only holds contrib/ and
-// dist/, so use its parent commit, which has the same dist/ plus test/, utils/ and site/:
+// The checkout is an upstream Temml commit after 0.14.0 (the version number stays 0.14.0 until the next
+// release). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it from
+// the checkout's own sources first, in a copy so the clone stays clean:
 //
-//   mkdir temml-0.14.0 && git -C <temml-clone> archive v0.14.0^ | tar -x -C temml-0.14.0
+//   mkdir temml-src && git -C <temml-clone> archive <commit> | tar -x -C temml-src
+//   cd temml-src && npm i --no-save rollup@4 && npx rollup --config ./utils/rollupConfig.mjs
+//   node <this-repo>/tools/generate-fixtures.cjs temml-src
+//
+// Pass the commit you used as the third argument to record it in manifest.json.
 
 "use strict";
 
@@ -18,7 +23,7 @@ const Module = require("module");
 const VERSION = "0.14.0";
 
 if (process.argv.length < 3) {
-  console.error("usage: node tools/generate-fixtures.cjs <upstream-checkout> [output-directory]");
+  console.error("usage: node tools/generate-fixtures.cjs <upstream-checkout> [output-directory] [commit]");
   process.exit(2);
 }
 const upstream = path.resolve(process.argv[2]);
@@ -27,11 +32,11 @@ const output = path.resolve(
 );
 
 const read = (...parts) => fs.readFileSync(path.join(upstream, ...parts), "utf8").replace(/\r\n/g, "\n");
-const distSource = read("dist", "temml.cjs");
+const distSource = read("utils", "temml.cjs");
 
-// A private copy of dist/temml.cjs that also exposes its registries.
+// A private copy of utils/temml.cjs that also exposes its registries.
 function loadTemml() {
-  const filename = path.join(upstream, "dist", "temml.cjs");
+  const filename = path.join(upstream, "utils", "temml.cjs");
   const instance = new Module(filename);
   instance.filename = filename;
   instance._compile(
@@ -44,7 +49,7 @@ function loadTemml() {
 
 const temml = loadTemml();
 if (temml.version !== VERSION) {
-  throw new Error("dist/temml.cjs is version " + temml.version + ", expected " + VERSION);
+  throw new Error("utils/temml.cjs is version " + temml.version + ", expected " + VERSION);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -172,7 +177,7 @@ function collectUnitTests() {
   const run = new Function("require", "console", read("test", "unit-test.cjs"));
   run(() => wrapper, fakeConsole);
   if (!log.includes("Number of failures: 0")) {
-    throw new Error("test/unit-test.cjs does not pass against dist/temml.cjs:\n" + log.join("\n"));
+    throw new Error("test/unit-test.cjs does not pass against utils/temml.cjs:\n" + log.join("\n"));
   }
 }
 
@@ -200,7 +205,7 @@ function collectDocs() {
   }
 }
 
-// Every function, environment, macro and symbol of dist/temml.cjs that none of the expressions above uses.
+// Every function, environment, macro and symbol of utils/temml.cjs that none of the expressions above uses.
 function collectCoverage() {
   const { _functions, _environments, _macros, symbols } = loadTemml().__registries;
   const corpus = [...cases.values()].map((item) => item.tex).join("\n");
@@ -523,7 +528,8 @@ for (const [source, lines] of files) {
 const manifest = {
   upstream: "https://github.com/ronkok/Temml",
   version: VERSION,
-  distSha256: crypto.createHash("sha256").update(distSource).digest("hex"),
+  commit: process.argv[4] || null,
+  buildSha256: crypto.createHash("sha256").update(distSource).digest("hex"),
   cases: total,
   renderings,
   optionSets: setOptions,

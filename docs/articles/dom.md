@@ -124,7 +124,7 @@ Console.WriteLine(page.Body!.InnerHtml);
 <sup><a href='/examples/RenderElement/Program.cs#L20-L36' title='Snippet source file'>snippet source</a> | <a href='#snippet-post-process' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-`PostProcess` collects labels from the whole document and fills the references under the element you pass. Every reference needs a matching label.
+`PostProcess` collects labels from the whole document and fills the references under the element you pass. Every reference needs a matching label: otherwise `PostProcess`, and so `RenderMathInElement`, throws an `InvalidOperationException`.
 
 ## Without a DOM
 

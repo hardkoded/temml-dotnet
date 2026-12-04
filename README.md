@@ -25,7 +25,7 @@ The packages target `net10.0` and `netstandard2.0`.
 | `Temml` | TeX to MathML, macros, the stylesheets and font. No third-party runtime dependencies. |
 | `Temml.AngleSharp` | Rendering into an AngleSharp document, auto-render, and `\ref` post-processing. |
 
-Run `dotnet add package Temml`.
+Run `dotnet add package Temml`. To render into an HTML document, run `dotnet add package Temml.AngleSharp`.
 
 ## Usage
 

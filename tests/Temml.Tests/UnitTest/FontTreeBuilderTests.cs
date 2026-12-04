@@ -181,6 +181,26 @@ public sealed class FontTreeBuilderTests
         Assert.Equal("<mrow><mi>𝘈</mi><mi>𝘣</mi></mrow>", markup);
     }
 
+    // A font tree-builder should map \phi (U+03D5) to the matching phi symbol
+    [Fact]
+    public void AFontTreeBuilderShouldMapPhiToTheMatchingPhiSymbol()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{\phi}"));
+        Assert.Equal("<mi>𝛟</mi>", markup); // U+1D6DF MATHEMATICAL BOLD PHI SYMBOL
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathsf{\phi}"));
+        Assert.Equal("<mi>𝞍</mi>", markup); // U+1D78D MATHEMATICAL SANS-SERIF BOLD PHI SYMBOL
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\textsf{\textbf{$\phi$}}"));
+        Assert.Contains("<mi>𝞍</mi>", markup, StringComparison.Ordinal);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\textsf{\textbf{\textit{$\phi$}}}"));
+        Assert.Contains("<mi>𝟇</mi>", markup, StringComparison.Ordinal); // U+1D7C7
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathit{\phi\alpha}"));
+        Assert.Equal("<mi>𝜙𝛼</mi>", markup); // U+1D719 MATHEMATICAL ITALIC PHI SYMBOL
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\phi}"));
+        Assert.Equal("<mi>𝝓</mi>", markup); // U+1D753 MATHEMATICAL BOLD ITALIC PHI SYMBOL
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{\varphi}\mathsf{\varphi}"));
+        Assert.Equal("<mrow><mi>𝛗</mi><mi>𝞅</mi></mrow>", markup);
+    }
+
     // A font tree-builder should render text as <mtext>
     [Fact]
     public void AFontTreeBuilderShouldRenderTextAsMtext()

@@ -22,7 +22,10 @@ public class TemmlOptions
     /// <summary>The color of rendered errors.</summary>
     public string ErrorColor { get; set; } = "#b22222";
 
-    /// <summary>Custom macros. \gdef writes to this dictionary, so do not share one between threads.</summary>
+    /// <summary>
+    /// Custom macros. Rendering writes to this dictionary: \gdef, and also \def at the top level, as
+    /// upstream does. So do not share one between threads, and give untrusted input a dictionary of its own.
+    /// </summary>
     public TemmlMacroDictionary? Macros { get; set; }
 
     /// <summary>Soft line breaking in inline math.</summary>

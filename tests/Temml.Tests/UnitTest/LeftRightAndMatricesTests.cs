@@ -102,6 +102,11 @@ public sealed class LeftRightAndMatricesTests
         Expect.ToBuild(@"\bordermatrix{ &1&2 \cr 1&A&B\cr 2&C&D}");
         Expect.ToParse(@"\bordermatrix[{[]}]{ &1&2 \cr 1&A&B\cr 2&C&D}");
         Expect.ToBuild(@"\bordermatrix[{[]}]{ &1&2 \cr 1&A&B\cr 2&C&D}");
+        Expect.ToParse(@"\bordermatrix{X&1&2 \cr 1&A&B\cr 2&C&D}");
+        var markup = TemmlRenderer.RenderToString(@"\bordermatrix{X&1&2 \cr 1&A&B\cr 2&C&D}");
+        Assert.Contains("<mi>X</mi>", markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("<mover><mo>", markup, StringComparison.Ordinal);
+        Expect.ToBuild(@"\bordermatrix[{[]}]{X&1&2 \cr 1&A&B\cr 2&C&D}");
         Expect.ToParse(@"\matrix{ &1&2 \cr 1&A&B\cr 2&C&D}");
         Expect.ToBuild(@"\matrix{ &1&2 \cr 1&A&B\cr 2&C&D}");
     }

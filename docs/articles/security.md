@@ -44,6 +44,7 @@ In numbered and tagged equations, `\label` sets an element `id` from the TeX, an
 
 - `MaxSize` caps sizes such as those in `\rule{500em}{500em}`. It is unlimited by default.
 - `MaxExpand` caps macro expansions, 1000 by default, which stops recursive macros.
+- Input nested too deeply is rejected with the parse error `Maximum nesting depth exceeded`, so it cannot overflow the stack.
 - Limit the length of the input yourself. Temml has no option for it.
 
 <!-- snippet: untrusted-input -->

@@ -21,3 +21,12 @@ The release commit that carries the tag holds only `dist/` and `contrib/`. The s
 | `contrib/copy-tex` | Not ported. It only runs in a browser. |
 
 The behavior and the markup follow upstream. The C# names are listed in [Migrating from upstream](docs/articles/migrating.md).
+
+## Tests
+
+Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `dist/temml.cjs`. Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
+
+## Differences
+
+- Where upstream fails with an error other than `ParseError` (for example `x^`), the port throws an `InvalidOperationException`.
+- Deeply nested input is rejected with `Maximum nesting depth exceeded`.

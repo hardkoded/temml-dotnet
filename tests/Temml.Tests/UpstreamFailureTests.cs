@@ -19,8 +19,6 @@ public class UpstreamFailureTests
     [InlineData(@"\frac2^34")]
     [InlineData(@"\frac^234")]
     [InlineData(@"\def\x#1#{y}\x{b}")]
-    [InlineData(@"\widehat{^2}")]
-    [InlineData(@"\utilde{_x}")]
     public void ShouldThrowWhereUpstreamThrowsSomethingElse(string expression)
     {
         foreach (var throwOnError in new[] { false, true })

@@ -551,6 +551,13 @@ internal sealed class Parser
             return null;
         }
 
+        // Every level scans its argument before parsing it, so give up on hopelessly deep input here
+        // instead of scanning it again at each of the levels that fit.
+        if (Gullet.ScannedDepth > MaxDepth)
+        {
+            throw new ParseError(RecursionGuard.Message);
+        }
+
         var outerMode = Mode;
         if (mode is { } newMode)
         {

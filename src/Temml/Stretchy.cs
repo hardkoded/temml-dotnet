@@ -123,9 +123,15 @@ internal static class Stretchy
         return mo;
     }
 
-    private static double EstimatedWidth(ParseNode node)
+    private static double EstimatedWidth(ParseNode? node)
     {
         RecursionGuard.EnsureStack();
+        // Upstream throws a TypeError here for a superscript or subscript with no base.
+        if (node is null)
+        {
+            throw new InvalidOperationException("Cannot read properties of null (reading 'body')");
+        }
+
         double width = 0;
         if (node.BodyList is { } list)
         {
@@ -145,7 +151,7 @@ internal static class Stretchy
         }
         else if (node is SupSubParseNode supSub)
         {
-            width += EstimatedWidth(supSub.Base!);
+            width += EstimatedWidth(supSub.Base);
             if (supSub.Sub is not null)
             {
                 width += 0.7 * EstimatedWidth(supSub.Sub);

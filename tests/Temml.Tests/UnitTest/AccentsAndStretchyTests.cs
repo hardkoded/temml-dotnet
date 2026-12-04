@@ -43,6 +43,11 @@ public sealed class AccentsAndStretchyTests
         Expect.ToBuild(@"\widehat{x}");
         Expect.ToBuild(@"\widehat{xy}");
         Expect.ToBuild(@"\widehat{\mathbf{Y}}");
+        Expect.ToBuild(@"\widetilde{_1}");
+        Expect.ToBuild(@"\widehat{^2}");
+        Expect.ToBuild(@"\widecheck{_1}");
+        Expect.ToBuild(@"\utilde{_1}");
+        Expect.ToBuild(@"\widetilde{\text{m$_1$}}");
         Assert.Equal("mover", Build(@"\vec x")[0]["type"].Text);
     }
 

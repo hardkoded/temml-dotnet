@@ -40,6 +40,8 @@ For a URL, `Protocol` is the lowercased scheme, or `_relative` when the URL has 
 
 In numbered and tagged equations, `\label` sets an element `id` from the TeX, and it needs no trust. Keep that in mind if your scripts look elements up by `id`.
 
+The port is stricter than upstream about the characters it accepts in `\includegraphics` and `\data` values.
+
 ## Resource limits
 
 - `MaxSize` caps sizes such as those in `\rule{500em}{500em}`. It is unlimited by default.

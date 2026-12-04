@@ -21,7 +21,7 @@ public sealed class TemmlMacroDictionary : IDictionary<string, TemmlMacro?>, ICo
 
 Macro name to definition, in insertion order. Maps to upstream's prototype-less macros objects. A name
 may be present with a null value, which is upstream's explicit undefined. An instance passed in
-TemmlOptions.Macros is written to by \gdef, so do not share one between threads.
+TemmlOptions.Macros is written to by definitions such as \gdef, so do not share one between threads.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

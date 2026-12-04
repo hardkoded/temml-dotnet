@@ -63,7 +63,7 @@ public string Alt { get; set; }
 ```
 
 
-The alternative text, also written unescaped.
+The alternative text, written like [Src](#Temml_Img_Src).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -80,7 +80,7 @@ public string Src { get; set; }
 ```
 
 
-The image source. As upstream, it is written unescaped; it only exists for trusted input.
+The image source. In markup only its apostrophes are escaped, so that it stays in its attribute.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

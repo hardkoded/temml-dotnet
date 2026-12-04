@@ -121,7 +121,7 @@ Adds or replaces a symbol, for every later call in the process. Maps to __define
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The command or character that makes the symbol. |
 | `acceptUnicodeChar` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Also accept the replacement character as input. |
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlRenderer.cs#L83)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlRenderer.cs#L90)
 
 <a id="Temml_TemmlRenderer_RenderToMathMLTree_"></a>
 <a id="Temml_TemmlRenderer_RenderToMathMLTree_System_String_Temml_TemmlOptions_"></a>

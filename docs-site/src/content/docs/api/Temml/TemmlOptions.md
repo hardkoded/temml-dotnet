@@ -61,7 +61,7 @@ Make \color behave like \textcolor.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L35)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L38)
 
 <a id="Temml_TemmlOptions_DisplayMode_"></a>
 <a id="Temml_TemmlOptions_DisplayMode"></a>
@@ -125,11 +125,12 @@ public TemmlMacroDictionary? Macros { get; set; }
 ```
 
 
-Custom macros. \gdef writes to this dictionary, so do not share one between threads.
+Custom macros. Rendering writes to this dictionary: \gdef, and also \def at the top level, as
+upstream does. So do not share one between threads, and give untrusted input a dictionary of its own.
 
 **Value:** [TemmlMacroDictionary](/api/Temml/TemmlMacroDictionary/)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L26)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L29)
 
 <a id="Temml_TemmlOptions_MaxExpand_"></a>
 <a id="Temml_TemmlOptions_MaxExpand"></a>
@@ -146,7 +147,7 @@ The largest number of macro expansions.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L50)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L53)
 
 <a id="Temml_TemmlOptions_MaxSize_"></a>
 <a id="Temml_TemmlOptions_MaxSize"></a>
@@ -163,7 +164,7 @@ The largest user-specified size, in ems and in points. Unlimited when null.
 
 **Value:** [(double Em, double Pt)?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L47)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L50)
 
 <a id="Temml_TemmlOptions_Strict_"></a>
 <a id="Temml_TemmlOptions_Strict"></a>
@@ -180,7 +181,7 @@ Throw on input that LaTeX would reject.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L38)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L41)
 
 <a id="Temml_TemmlOptions_ThrowOnError_"></a>
 <a id="Temml_TemmlOptions_ThrowOnError"></a>
@@ -214,7 +215,7 @@ Trust every command that needs trust.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L41)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L44)
 
 <a id="Temml_TemmlOptions_TrustHandler_"></a>
 <a id="Temml_TemmlOptions_TrustHandler"></a>
@@ -231,7 +232,7 @@ Decides trust per command. When set, [Trust](#Temml_TemmlOptions_Trust) is ignor
 
 **Value:** [Func&lt;TemmlTrustContext, bool&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L44)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L47)
 
 <a id="Temml_TemmlOptions_Wrap_"></a>
 <a id="Temml_TemmlOptions_Wrap"></a>
@@ -248,7 +249,7 @@ Soft line breaking in inline math.
 
 **Value:** [TemmlWrap](/api/Temml/TemmlWrap/)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L29)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L32)
 
 <a id="Temml_TemmlOptions_Xml_"></a>
 <a id="Temml_TemmlOptions_Xml"></a>
@@ -265,4 +266,4 @@ Add the MathML xmlns attribute.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L32)
+[View source](https://github.com/hardkoded/temml-dotnet/blob/main/src/Temml/TemmlOptions.cs#L35)

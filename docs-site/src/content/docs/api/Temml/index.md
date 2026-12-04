@@ -25,7 +25,7 @@ Rendering TeX to MathML: options, macros, errors, the build tree, and the embedd
 | [Span](/api/Temml/Span/) | A span element. Maps to Span in src/domTree.js. |
 | [TemmlAssets](/api/Temml/TemmlAssets/) | The style sheets and the font that upstream ships in dist, as embedded resources. |
 | [TemmlMacro](/api/Temml/TemmlMacro/) | A macro definition: a string body, a token list, or a function. Maps to the values of upstream's macros objects. |
-| [TemmlMacroDictionary](/api/Temml/TemmlMacroDictionary/) | Macro name to definition, in insertion order. Maps to upstream's prototype-less macros objects. A name may be present with a null value, which is upstream's explicit undefined. An instance passed in TemmlOptions.Macros is written to by \gdef, so do not share one between threads. |
+| [TemmlMacroDictionary](/api/Temml/TemmlMacroDictionary/) | Macro name to definition, in insertion order. Maps to upstream's prototype-less macros objects. A name may be present with a null value, which is upstream's explicit undefined. An instance passed in TemmlOptions.Macros is written to by definitions such as \gdef, so do not share one between threads. |
 | [TemmlMacroExpansion](/api/Temml/TemmlMacroExpansion/) | The token list form of a macro, as \def produces. Maps to upstream's { tokens, numArgs, delimiters, unexpandable } objects. |
 | [TemmlOptions](/api/Temml/TemmlOptions/) | The rendering options. Maps to the options object of upstream's Settings. |
 | [TemmlRenderer](/api/Temml/TemmlRenderer/) | Converts TeX math to MathML. Maps to temml.js, the main entry point of Temml. |

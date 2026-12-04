@@ -69,7 +69,14 @@ public static class TemmlRenderer
             throw new ArgumentNullException(nameof(name));
         }
 
-        BuiltinRegistry.Macros[name] = macro ?? throw new ArgumentNullException(nameof(macro));
+        if (macro is null)
+        {
+            throw new ArgumentNullException(nameof(macro));
+        }
+
+        BuiltinRegistry.Macros[name] = macro.Expansion is { } expansion
+            ? new TemmlMacro(expansion.ToShared())
+            : macro;
     }
 
     /// <summary>

@@ -30,4 +30,23 @@ public sealed class TemmlMacroExpansion
 
     /// <summary>Set by \let for a command that is not expandable.</summary>
     public bool Unexpandable { get; set; }
+
+    /// <summary>Set for the token lists of DefineMacro, which every render reads.</summary>
+    internal bool Shared { get; private set; }
+
+    /// <summary>A copy for DefineMacro, which the caller's later changes do not reach.</summary>
+    internal TemmlMacroExpansion ToShared()
+    {
+        var copy = Copy();
+        copy.Shared = true;
+        return copy;
+    }
+
+    /// <summary>The same expansion with tokens of its own. The delimiters are only read, so they are shared.</summary>
+    internal TemmlMacroExpansion Copy() =>
+        new(Tokens.ConvertAll(token => token.Copy()), NumArgs)
+        {
+            Delimiters = Delimiters,
+            Unexpandable = Unexpandable,
+        };
 }

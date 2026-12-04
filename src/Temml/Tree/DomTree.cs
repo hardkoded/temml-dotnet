@@ -111,15 +111,20 @@ public sealed class Img : MathDomNode
         Style = style;
     }
 
-    /// <summary>The image source. As upstream, it is written unescaped; it only exists for trusted input.</summary>
+    /// <summary>The image source. In markup only its apostrophes are escaped, so that it stays in its attribute.</summary>
     public string Src { get; set; }
 
-    /// <summary>The alternative text, also written unescaped.</summary>
+    /// <summary>The alternative text, written like <see cref="Src"/>.</summary>
     public string Alt { get; set; }
 
     internal override void AppendMarkup(StringBuilder markup)
     {
-        markup.Append("<img src='").Append(Src).Append("' alt='").Append(Alt).Append('\'');
+        markup
+            .Append("<img src='")
+            .Append(QuoteSafe(Src))
+            .Append("' alt='")
+            .Append(QuoteSafe(Alt))
+            .Append('\'');
         var styles = StyleText(Style);
         if (styles.Length > 0)
         {
@@ -128,4 +133,8 @@ public sealed class Img : MathDomNode
 
         markup.Append('>');
     }
+
+    // Upstream writes both values unescaped. An apostrophe would close the attribute and let TeX add event
+    // handlers, even when a trust function checked the URL. Everything else is written as upstream writes it.
+    private static string QuoteSafe(string value) => value.Replace("'", "&#x27;");
 }

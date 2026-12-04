@@ -11,6 +11,10 @@ internal static class HtmlFunction
 {
     private static readonly Regex Whitespace = JsRegex.Create("[" + JsRegex.Space + "]+");
 
+    // Upstream writes attribute names into markup unescaped. These characters would end the name, so that
+    // the rest of it became another attribute or another element. A browser's setAttribute rejects them.
+    private static readonly Regex InvalidAttributeName = JsRegex.Create(@"[\x00-\x20""'/<>]");
+
     internal static void Register(BuiltinRegistrar registrar) =>
         registrar.DefineFunction<HtmlParseNode>(
             "html",
@@ -72,6 +76,11 @@ internal static class HtmlFunction
                     }
 
                     var name = "data-" + JsString.Trim(keyVal[0]);
+                    if (InvalidAttributeName.IsMatch(name))
+                    {
+                        throw new ParseError("Error parsing key-value for \\data");
+                    }
+
                     var content = JsString.Trim(keyVal[1]);
                     attributes[name] = content;
                     data[name] = content;

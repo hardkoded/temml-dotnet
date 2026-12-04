@@ -485,7 +485,11 @@ internal sealed class MacroExpander : ITemmlMacroContext
         var expansion = definition.IsFunction ? definition.Invoke(this) : definition;
         if (expansion?.Body is not { } body)
         {
-            return expansion?.Expansion;
+            // A token list given to DefineMacro is shared by every render, on every thread, and expanding
+            // can rewrite its tokens. So each use of it gets its own.
+            return expansion?.Expansion is { Shared: true } shared
+                ? shared.Copy()
+                : expansion?.Expansion;
         }
 
         var numArgs = 0;

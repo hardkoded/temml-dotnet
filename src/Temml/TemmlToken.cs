@@ -32,6 +32,9 @@ public sealed class TemmlToken : ISourceLocatable
 
     SourceLocation? ISourceLocatable.Loc => Loc;
 
+    /// <summary>A token with the same state, which can be rewritten without changing this one.</summary>
+    internal TemmlToken Copy() => (TemmlToken)MemberwiseClone();
+
     /// <summary>Compute a token encompassing the input range from this token to the end token. Maps to range.</summary>
     internal TemmlToken Range(TemmlToken endToken, string text) =>
         new(text, SourceLocation.Range(this, endToken));

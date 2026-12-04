@@ -65,6 +65,16 @@ public sealed class GroupingAndSymbolsTests
         Expect.ToParseLike(@"\def\x{a}\x\textbf{\x\def\x{b}\x}\x", @"a\textbf{ab}a");
     }
 
+    // \sqrt optional arguments only lose braces that enclose the whole argument
+    [Fact]
+    public void SqrtOptionalArgumentsOnlyLoseBracesThatEncloseTheWholeArgument()
+    {
+        Expect.ToParseLike(@"\sqrt[{3}]{2}", @"\sqrt[3]{2}");
+        Expect.ToParseLike(@"\sqrt[{a}^{b}]{x}", @"\sqrt[{{a}^{b}}]{x}");
+        Expect.ToParseLike(@"\sqrt[{a}{b}]{x}", @"\sqrt[{{a}{b}}]{x}");
+        Expect.ToParseLike(@"\sqrt[{a}+{b}]{x}", @"\sqrt[{{a}+{b}}]{x}");
+    }
+
     // \sqrt optional arguments generate groups
     [Fact]
     public void SqrtOptionalArgumentsGenerateGroups()

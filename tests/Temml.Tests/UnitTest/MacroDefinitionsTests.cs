@@ -77,6 +77,9 @@ public sealed class MacroDefinitionsTests
         Expect.ToNotParse(@"\gdef\foo|{}\foo");
         Expect.ToNotParse(@"\gdef\foo#1|{#1}\foo1");
         Expect.ToNotParse(@"\gdef\foo#1|{#1}\foo1}|");
+        Expect.ToParseLike(@"\gdef\foo#1.{[#1]}\foo{a}.", "[a]");
+        Expect.ToParseLike(@"\gdef\foo#1.{[#1]}\foo{a}{b}.", "[{a}{b}]");
+        Expect.ToParseLike(@"\gdef\foo#1.{[#1]}\foo{a}^{b}.", "[{a}^{b}]");
     }
 
     // In a macro expander, \edef should expand definition

@@ -10,9 +10,11 @@
         <Project Path="examples/Security/Security.csproj" />
     </Folder>
     <Folder Name="/src/">
+        <Project Path="src/Temml.AngleSharp/Temml.AngleSharp.csproj" />
         <Project Path="src/Temml/Temml.csproj" />
     </Folder>
     <Folder Name="/tests/">
+        <Project Path="tests/Temml.AngleSharp.Tests/Temml.AngleSharp.Tests.csproj" />
         <Project Path="tests/Temml.Tests/Temml.Tests.csproj" />
     </Folder>
 </Solution>

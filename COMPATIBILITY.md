@@ -24,7 +24,7 @@ The behavior and the markup follow upstream. The C# names are listed in [Migrati
 
 ## Tests
 
-Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `46dd8b5` (the manifest records it). The fixtures are the only thing that follows a post-0.14.0 upstream commit: they carry its new test cases, such as the `\bordermatrix` top-left case, and the port's rendering matches them. Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
+Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `123a830` (the manifest records it). The fixtures are the only thing that follows a post-0.14.0 upstream commit: they carry its new test cases, such as the `\bordermatrix` top-left case, and the port's rendering matches them. Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
 
 ## Differences
 

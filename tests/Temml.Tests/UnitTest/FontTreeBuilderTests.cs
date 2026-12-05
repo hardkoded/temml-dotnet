@@ -201,6 +201,139 @@ public sealed class FontTreeBuilderTests
         Assert.Equal("<mrow><mi>𝛗</mi><mi>𝞅</mi></mrow>", markup);
     }
 
+    // A font tree-builder should not elide a function whose sole argument is an operator
+    [Fact]
+    public void AFontTreeBuilderShouldNotElideAFunctionWhoseSoleArgumentIsAnOperator()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{\sqrt{+}}"));
+        Assert.Equal(
+            "<msqrt><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">+</mo></msqrt>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{\overline{+}}"));
+        Assert.Equal(
+            "<menclose notation=\"top\" class=\"tml-overline\"><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">+</mo></menclose>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{\sqrt{-}}"));
+        Assert.Equal(
+            "<msqrt><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">−</mo></msqrt>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\bm{\sqrt{+}}"));
+        Assert.Equal(
+            "<msqrt style=\"font-weight:bold;\"><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">+</mo></msqrt>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should bold the outer element, but not a lone Unicode bold character
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldBoldTheOuterElementButNotALoneUnicodeBoldCharacter()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{x}"));
+        Assert.Equal("<mi>𝒙</mi>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{+}"));
+        Assert.Equal(
+            "<mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\" style=\"font-weight:bold;\">+</mo>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\frac{+}{-}}"));
+        Assert.Equal(
+            "<mfrac style=\"font-weight:bold;\"><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">+</mo><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">−</mo></mfrac>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should bold an accent without double-bolding its Unicode bold base
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldBoldAnAccentWithoutDoubleBoldingItsUnicodeBoldBase()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\hat{x}}"));
+        Assert.Equal(
+            "<mover style=\"font-weight:bold;\"><mi style=\"font-weight:normal;\">𝒙</mi><mo stretchy=\"false\" class=\"chr-sml wbk-sml-acc\" style=\"math-depth:0;\">ˆ</mo></mover>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\vec{v}}"));
+        Assert.Equal(
+            "<mover style=\"font-weight:bold;\"><mi style=\"font-weight:normal;\">𝒗</mi><mo stretchy=\"false\" class=\"tml-vec chr-sml wbk-sml-vec\">→</mo></mover>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should leave bold on a base that has no Unicode bold character
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldLeaveBoldOnABaseThatHasNoUnicodeBoldCharacter()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\hat{\imath}}"));
+        Assert.Equal(
+            "<mover style=\"font-weight:bold;\"><mi>ı</mi><mo stretchy=\"false\" class=\"wbk-acc\" style=\"math-depth:0;\">ˆ</mo></mover>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should bold a radical
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldBoldARadical()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\sqrt{b}}"));
+        Assert.Equal(
+            "<msqrt style=\"font-weight:bold;\"><mi style=\"font-weight:normal;\">𝒃</mi></msqrt>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should not double-bold the Unicode bold children of a row
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldNotDoubleBoldTheUnicodeBoldChildrenOfARow()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{x+y}"));
+        Assert.Equal(
+            "<mrow style=\"font-weight:bold;\"><mi style=\"font-weight:normal;\">𝒙</mi><mo>+</mo><mi style=\"font-weight:normal;\">𝒚</mi></mrow>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should render digits upright bold, like \mathbf
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldRenderDigitsUprightBoldLikeMathbf()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{1}"));
+        Assert.Equal("<mn>𝟏</mn>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{12}"));
+        Assert.Equal("<mn>𝟏𝟐</mn>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\hat{1}}"));
+        Assert.Equal(
+            "<mover style=\"font-weight:bold;\"><mn style=\"font-weight:normal;\">𝟏</mn><mo stretchy=\"false\" class=\"wbk-acc\" style=\"math-depth:0;\">ˆ</mo></mover>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should leave a row of Unicode bold characters unstyled
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldLeaveARowOfUnicodeBoldCharactersUnstyled()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{ab12}"));
+        Assert.Equal("<mrow><mi>𝒂</mi><mi>𝒃</mi><mn>𝟏𝟐</mn></mrow>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{a\imath}"));
+        Assert.Equal(
+            "<mrow style=\"font-weight:bold;\"><mi style=\"font-weight:normal;\">𝒂</mi><mi>ı</mi></mrow>",
+            markup
+        );
+    }
+
+    // A \boldsymbol tree-builder should style the children of a document fragment
+    [Fact]
+    public void ABoldsymbolTreeBuilderShouldStyleTheChildrenOfADocumentFragment()
+    {
+        var markup = StripMathTags(TemmlRenderer.RenderToString(@"\boldsymbol{\operatorname{f}}"));
+        Assert.Contains(
+            "<mi mathvariant=\"normal\" style=\"font-weight:bold;\">f</mi>",
+            markup,
+            StringComparison.Ordinal
+        );
+    }
+
     // A font tree-builder should render text as <mtext>
     [Fact]
     public void AFontTreeBuilderShouldRenderTextAsMtext()

@@ -115,6 +115,53 @@ internal static class FontFunction
     private static MathDomNode TextHolder(MathDomNode part) =>
         part.Children[0] is TextNode ? part : part.Children[0];
 
+    // Is node an <mi> or <mn> whose text is a Unicode Mathematical Alphanumeric
+    // character, e.g., 𝒙 or 𝟑? Those are already bold and need no font-weight.
+    private static bool IsUnicodeBold(MathDomNode node)
+    {
+        if (node.Type is not ("mi" or "mn"))
+        {
+            return false;
+        }
+
+        // An <mn> may hold several text nodes, e.g., 𝟏𝟐, so check the combined text.
+        var text = node.ToText();
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        var codePoint = JsString.CodePointAt(text);
+        return codePoint is >= 0x1D400 and <= 0x1D7FF;
+    }
+
+    private static void ApplyBoldsymbol(MathDomNode mathGroup)
+    {
+        // Unicode supplies bold letters and digits, but not bold radicals, accents, etc.
+        // So apply font-weight to the outer element, then reset any direct child that
+        // is already a Unicode bold character, to avoid double-bolding it.
+        // A Unicode bold character deeper in the tree will be double-bolded. We accept that edge case.
+        if (IsUnicodeBold(mathGroup))
+        {
+            return;
+        }
+
+        // A row of nothing but Unicode bold characters needs no styling, e.g., \boldsymbol{ab1}.
+        if (mathGroup.Type == "mrow" && mathGroup.Children.All(IsUnicodeBold))
+        {
+            return;
+        }
+
+        mathGroup.Style["fontWeight"] = "bold";
+        foreach (var child in mathGroup.Children)
+        {
+            if (IsUnicodeBold(child))
+            {
+                child.Style["fontWeight"] = "normal";
+            }
+        }
+    }
+
     private static MathDomNode MathMLBuilder(FontParseNode group, Style style)
     {
         var font = group.Font;
@@ -126,9 +173,18 @@ internal static class FontFunction
             return mathGroup; // empty group, e.g., \mathrm{}
         }
 
-        if (font == "boldsymbol" && mathGroup.Type is "mo" or "mpadded" or "mrow")
+        if (font == "boldsymbol")
         {
-            mathGroup.Style["fontWeight"] = "bold";
+            if (mathGroup.Type is not null)
+            {
+                ApplyBoldsymbol(mathGroup);
+            }
+            else
+            {
+                // A DocumentFragment has no markup of its own, so style each of its children.
+                mathGroup.Children.ForEach(ApplyBoldsymbol);
+            }
+
             return mathGroup;
         }
 
@@ -138,51 +194,7 @@ internal static class FontFunction
             return LongVariableName(mathGroup, font);
         }
 
-        var canConsolidate = mathGroup.Children[0].Type == "mo";
-        for (var i = 1; i < mathGroup.Children.Count; i++)
-        {
-            var child = mathGroup.Children[i];
-            if (child.Type == "mo" && font == "boldsymbol")
-            {
-                child.Style["fontWeight"] = "bold";
-            }
-
-            if (child.Type != "mi")
-            {
-                canConsolidate = false;
-            }
-
-            if (child.Attributes["mathvariant"] != "normal")
-            {
-                canConsolidate = false;
-            }
-        }
-
-        if (!canConsolidate)
-        {
-            return mathGroup;
-        }
-
-        // Consolidate the <mi> elements.
-        var mi = mathGroup.Children[0];
-        for (var i = 1; i < mathGroup.Children.Count; i++)
-        {
-            mi.Children.Add(mathGroup.Children[i].Children[0]);
-        }
-
-        if (mi.Attributes["mathvariant"] == "normal")
-        {
-            // Workaround for a Firefox bug that renders spurious space around
-            // a <mi mathvariant="normal">
-            // Ref: https://bugs.webkit.org/show_bug.cgi?id=129097
-            // We insert a text node that contains a zero-width space and wrap in an mrow.
-            // TODO: Get rid of this <mi> workaround when the Firefox bug is fixed.
-            // Upstream passes the text node in place of the list of children, so it is not written.
-            var bogus = new MathNode("mtext");
-            return new MathNode("mrow", [bogus, mi]);
-        }
-
-        return mi;
+        return mathGroup;
     }
 
     // A \mathrm{...} or \mathit{...} group gets special treatment.

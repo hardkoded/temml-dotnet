@@ -94,6 +94,13 @@ internal static class SymbolsOrdFunction
         if (NumberRegEx.IsMatch(groupText))
         {
             var tag = group.Mode == TemmlMode.Text ? "mtext" : "mn";
+
+            // LaTeX \boldsymbol renders digits upright bold, like \mathbf.
+            if (style.Font == "boldsymbol" && variant == "bold-italic")
+            {
+                variant = "bold";
+            }
+
             if (variant is "italic" or "bold-italic")
             {
                 return ItalicNumber(text, variant, tag);

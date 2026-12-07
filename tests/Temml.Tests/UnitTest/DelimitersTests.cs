@@ -72,6 +72,31 @@ public sealed class DelimitersTests
         Assert.Equal("enclose", node["type"].Text);
     }
 
+    // Overlines and underlines should draw a rule around the base
+    [Fact]
+    public void OverlinesAndUnderlinesShouldDrawARuleAroundTheBase()
+    {
+        var markup = TemmlRenderer.RenderToString(@"1234\overline{5}");
+        Assert.Matches(
+            "<mover accent=\"true\" style=\"border-top:[^\"]+\"><mn>5</mn><mo stretchy=\"true\" style=\"display:none;\">‾</mo></mover>",
+            markup
+        );
+        markup = TemmlRenderer.RenderToString(@"\underline{678}");
+        Assert.Matches(
+            "<munder accentunder=\"true\" style=\"border-bottom:[^\"]+\"><mn>678</mn><mo stretchy=\"true\" style=\"display:none;\">_</mo></munder>",
+            markup
+        );
+        markup = TemmlRenderer.RenderToString(@"\underbar{gap}");
+        Assert.Matches("<munder accentunder=\"true\"[^>]*><mtext>gap</mtext>", markup);
+        Assert.Equal("<math><mrow></mrow></math>", TemmlRenderer.RenderToString(@"\overline{}"));
+        Assert.Equal("<math><mrow></mrow></math>", TemmlRenderer.RenderToString(@"\underline{}"));
+        markup = TemmlRenderer.RenderToString(@"a\varlimsup b");
+        Assert.Matches(
+            "<mspace width=\"0.1667em\"></mspace>.*<mover accent=\"true\"[^>]*><mtext>lim</mtext>.*<mspace width=\"0.1667em\"></mspace>",
+            markup
+        );
+    }
+
     // A lap parser should work
     [Fact]
     public void ALapParserShouldWork()

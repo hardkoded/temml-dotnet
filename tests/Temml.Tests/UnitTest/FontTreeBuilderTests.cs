@@ -211,8 +211,8 @@ public sealed class FontTreeBuilderTests
             markup
         );
         markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathbf{\overline{+}}"));
-        Assert.Equal(
-            "<menclose notation=\"top\" class=\"tml-overline\"><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">+</mo></menclose>",
+        Assert.Matches(
+            "^<mrow><mover accent=\"true\"[^>]*><mo form=\"prefix\" stretchy=\"false\" lspace=\"0em\" rspace=\"0em\">\\+</mo>.*</mover></mrow>$",
             markup
         );
         markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{\sqrt{-}}"));

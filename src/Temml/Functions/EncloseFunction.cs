@@ -157,20 +157,48 @@ internal static class EncloseFunction
 
     private static MathNode Overlay(params string[] classes) => new("mrow", [], [.. classes]);
 
+    private static MathDomNode BuildLine(EncloseParseNode group, Style style)
+    {
+        var body = BuildMathML.BuildGroup(group.Body, style);
+        if (body is MathNode { Type: "mrow", Children.Count: 0 })
+        {
+            return body;
+        }
+
+        var isOver = group.Label == "\\overline";
+        var rule = new MathNode("mo", [new TextNode(isOver ? "\u203e" : "_")]);
+        rule.SetAttribute("stretchy", "true");
+        rule.Style["display"] = "none";
+        var line = new MathNode(isOver ? "mover" : "munder", [body, rule]);
+        line.SetAttribute(isOver ? "accent" : "accentunder", "true");
+        // CSS browsers draw a rule that follows the base width. MathML consumers
+        // that ignore CSS can still render the stretchable accent.
+        if (isOver)
+        {
+            line.Style["borderTop"] = "0.065em solid";
+            line.Style["paddingTop"] = "0.1em";
+        }
+        else
+        {
+            line.Style["borderBottom"] = "0.065em solid";
+            line.Style["paddingBottom"] = "0.1em";
+        }
+
+        // Keep the enclosing row so decorated operator names retain their usual spacing.
+        return new MathNode("mrow", [line]);
+    }
+
     private static MathDomNode MathMLBuilder(EncloseParseNode group, Style style)
     {
+        if (group.Label is "\\overline" or "\\underline")
+        {
+            return BuildLine(group, style);
+        }
+
         var tag = group.Label is "\\boxed" or "\\fcolorbox" or "\\colorbox" ? "mrow" : "menclose";
         var node = new MathNode(tag, [BuildMathML.BuildGroup(group.Body, style)]);
         switch (group.Label)
         {
-            case "\\overline":
-                node.SetAttribute("notation", "top"); // for Firefox & WebKit
-                node.Classes.Add("tml-overline"); // for Chromium
-                break;
-            case "\\underline":
-                node.SetAttribute("notation", "bottom");
-                node.Classes.Add("tml-underline");
-                break;
             case "\\cancel":
                 node.SetAttribute("notation", "updiagonalstrike");
                 node.Children.Add(Overlay("tml-cancel", "upstrike"));

@@ -83,10 +83,7 @@ public sealed class ParserBasicsTests
     [Fact]
     public void InStrictModeTemmlShouldStillConsolidateABracedCommaIntoANumber()
     {
-        var markup = TemmlRenderer.RenderToString(
-            "1{,}000.2",
-            new TemmlOptions { Strict = true }
-        );
+        var markup = TemmlRenderer.RenderToString("1{,}000.2", new TemmlOptions { Strict = true });
         Assert.Equal("<math><mn>1,000.2</mn></math>", markup);
     }
 

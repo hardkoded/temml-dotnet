@@ -78,12 +78,12 @@ public sealed class DelimitersTests
     {
         var markup = TemmlRenderer.RenderToString(@"1234\overline{5}");
         Assert.Matches(
-            "<mover accent=\"true\" style=\"border-top:[^\"]+\"><mn>5</mn><mo stretchy=\"true\" style=\"display:none;\">‾</mo></mover>",
+            "<mover accent=\"true\" class=\"tml-overline\"><mn>5</mn><mo stretchy=\"true\">‾</mo></mover>",
             markup
         );
         markup = TemmlRenderer.RenderToString(@"\underline{678}");
         Assert.Matches(
-            "<munder accentunder=\"true\" style=\"border-bottom:[^\"]+\"><mn>678</mn><mo stretchy=\"true\" style=\"display:none;\">_</mo></munder>",
+            "<munder accentunder=\"true\" class=\"tml-underline\"><mn>678</mn><mo stretchy=\"true\">_</mo></munder>",
             markup
         );
         markup = TemmlRenderer.RenderToString(@"\underbar{gap}");

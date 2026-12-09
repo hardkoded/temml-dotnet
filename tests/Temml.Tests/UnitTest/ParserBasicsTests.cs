@@ -57,6 +57,39 @@ public sealed class ParserBasicsTests
         );
     }
 
+    // In strict mode, Temml should treat every bare comma as punctuation, as TeX does
+    [Fact]
+    public void InStrictModeTemmlShouldTreatEveryBareCommaAsPunctuationAsTeXDoes()
+    {
+        var options = new TemmlOptions { Strict = true };
+        var markup = TemmlRenderer.RenderToString("1,000.2", options);
+        Assert.Equal(
+            "<math><mrow><mn>1</mn><mo separator=\"true\">,</mo><mn>000.2</mn></mrow></math>",
+            markup
+        );
+        markup = TemmlRenderer.RenderToString("(0,1)", options);
+        Assert.Equal(
+            "<math><mrow><mo fence=\"true\" form=\"prefix\" stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mn>1</mn><mo fence=\"true\" form=\"postfix\" stretchy=\"false\">)</mo></mrow></math>",
+            markup
+        );
+        markup = TemmlRenderer.RenderToString("x_{1,2}", options);
+        Assert.Equal(
+            "<math><msub><mi>x</mi><mrow><mn>1</mn><mo separator=\"true\">,</mo><mn>2</mn></mrow></msub></math>",
+            markup
+        );
+    }
+
+    // In strict mode, Temml should still consolidate a braced comma into a number
+    [Fact]
+    public void InStrictModeTemmlShouldStillConsolidateABracedCommaIntoANumber()
+    {
+        var markup = TemmlRenderer.RenderToString(
+            "1{,}000.2",
+            new TemmlOptions { Strict = true }
+        );
+        Assert.Equal("<math><mn>1,000.2</mn></math>", markup);
+    }
+
     // Parser should build a list of ords
     [Fact]
     public void ParserShouldBuildAListOfOrds()

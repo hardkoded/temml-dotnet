@@ -130,7 +130,8 @@ public static class TemmlRenderer
                     var tree = ParseTree.Parse(expression, settings);
                     var style = new Style(
                         settings.DisplayMode ? StyleLevel.Display : StyleLevel.Text,
-                        settings.MaxSize
+                        settings.MaxSize,
+                        settings.Strict
                     );
                     node = BuildMathML.Build(tree, expression, style, settings);
                 }

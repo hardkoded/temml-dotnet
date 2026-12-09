@@ -5,13 +5,23 @@
 //
 // The checkout is an upstream Temml commit after 0.14.0 (the version number stays 0.14.0 until the next
 // release). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it from
-// the checkout's own sources first, in a copy so the clone stays clean:
+// the checkout's own sources first, in a copy so the clone stays clean. The build has two steps, the same
+// two as upstream's `yarn build`: rollup, then insertPlugins.js, which embeds the extensions (mhchem, texvc,
+// physics) into utils/temml.cjs. Without the second step \ce, \qotherwise and the \triDash family are
+// missing from the fixtures.
 //
 //   mkdir temml-src && git -C <temml-clone> archive <commit> | tar -x -C temml-src
 //   cd temml-src && npm i --no-save rollup@4 && npx rollup --config ./utils/rollupConfig.mjs
+//   node utils/insertPlugins.js
 //   node <this-repo>/tools/generate-fixtures.cjs temml-src
 //
 // Pass the commit you used as the third argument to record it in manifest.json.
+//
+// Baseline of the committed fixtures: upstream 123a830 with aa22ee8, ee22647 and 12b516b cherry-picked in
+// that order (git cherry-pick aa22ee8 ee22647 12b516b). Building that tree as above reproduces every
+// .jsonl file byte for byte. Only buildSha256 differs, because it hashes the build output, which depends
+// on the rollup version. When the missing upstream commits are ported, regenerate from upstream main and
+// update this paragraph.
 
 "use strict";
 

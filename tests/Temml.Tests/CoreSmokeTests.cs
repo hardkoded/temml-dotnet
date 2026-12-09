@@ -115,7 +115,7 @@ public class CoreSmokeTests
             {
                 "f''x",
                 null,
-                "<math><mrow><msup><mi>f</mi><mrow class=\"tml-lrg-pad\"><mo lspace=\"0em\" rspace=\"0em\" class=\"tml-prime\">\u2032</mo><mo lspace=\"0em\" rspace=\"0em\" class=\"tml-prime\">\u2032</mo></mrow></msup><mi>x</mi></mrow></math>"
+                "<math><mrow><msup><mi>f</mi><mo lspace=\"0em\" rspace=\"0em\" class=\"tml-prime tml-lrg-pad\">\u2033</mo></msup><mi>x</mi></mrow></math>"
             },
             {
                 "a\\nobreak b",

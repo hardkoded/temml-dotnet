@@ -41,6 +41,22 @@ public sealed class ArgumentsAndOperatorsTests
         );
     }
 
+    // Apostrophe runs should use the corresponding prime glyphs
+    [Fact]
+    public void ApostropheRunsShouldUseTheCorrespondingPrimeGlyphs()
+    {
+        static void Same(string tex, string expected) =>
+            Assert.Equal(TemmlRenderer.RenderToString(expected), TemmlRenderer.RenderToString(tex));
+
+        Same("f'", @"f^{\prime}");
+        Same("f''", @"f^{\dprime}");
+        Same("f'''", @"f^{\trprime}");
+        Same("f''''", @"f^{\qprime}");
+        Same("x''_2", @"x^{\dprime}_2");
+        Same("x''^2", @"x^{\dprime2}");
+        Assert.Equal(5, Expect.CountOf(TemmlRenderer.RenderToString("f'''''"), "′"));
+    }
+
     // A TeX-compliant parser should work
     [Fact]
     public void ATeXCompliantParserShouldWork()

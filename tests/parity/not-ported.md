@@ -1,7 +1,7 @@
 # Upstream tests that are not ported
 
 Upstream is [ronkok/Temml](https://github.com/ronkok/Temml) 0.14.0 (commit `ac68f15`). The tag holds only `contrib/` and
-`dist/`, so the tests come from its parent commit `4ffdf0e`, which has the same `dist/`. The golden fixtures are the exception: `tools/generate-fixtures.cjs` builds upstream's `utils/temml.cjs` from the sources of commit `123a830`. See the header of that script.
+`dist/`, so the tests come from its parent commit `4ffdf0e`, which has the same `dist/`. The golden fixtures are the exception: `tools/generate-fixtures.cjs` builds upstream's `utils/temml.cjs` from the sources of commit `abf3a71`. See the header of that script.
 
 Every assertion title of `test/unit-test.cjs` is a test method under `tests/Temml.Tests/UnitTest`. The file has no
 `describe` blocks, so the classes group neighboring titles by subject.

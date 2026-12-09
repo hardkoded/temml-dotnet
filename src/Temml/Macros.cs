@@ -701,12 +701,7 @@ internal static class MacroDefinitions
         List<List<TemmlToken>> args
     )
     {
-        var numerator =
-            args[0].Count > 0
-                ? args[0][0].Text
-                : throw new InvalidOperationException(
-                    "Cannot read properties of undefined (reading 'text')"
-                );
+        var numerator = StringFromArg(args[0]);
         var denoms = StringFromArg(args[1]).Split(',');
         var power = JsNumber.ToString(denoms.Length);
         var numOp = power == "1" ? "\\partial" : "\\partial^" + power;

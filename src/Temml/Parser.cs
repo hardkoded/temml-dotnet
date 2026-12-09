@@ -221,7 +221,9 @@ internal sealed class Parser
 
                 body.Add(atom);
                 // Keep a record of the atom type, so that op.js can set correct spacing.
-                PrevAtomType = atom is AtomParseNode atomNode ? atomNode.Family : atom.Type;
+                // For x^2, \lim_x, etc., spacing depends on the base, not the scripts.
+                var node = atom is SupSubParseNode { Base: { } supSubBase } ? supSubBase : atom;
+                PrevAtomType = node is AtomParseNode atomNode ? atomNode.Family : node.Type;
             }
 
             if (Mode == TemmlMode.Text)
@@ -964,6 +966,7 @@ internal sealed class Parser
     /// <summary>Rewrites an infix operator such as \over into the corresponding command.</summary>
     private List<ParseNode> HandleInfixNodes(List<ParseNode> body)
     {
+        var groupPairs = Mode == TemmlMode.Math;
         var overIndex = -1;
         string? funcName = null;
 
@@ -983,11 +986,16 @@ internal sealed class Parser
 
         if (overIndex == -1 || string.IsNullOrEmpty(funcName))
         {
-            return body;
+            return groupPairs ? DelimiterFunction.GroupDelimiterPairs(body) : body;
         }
 
         var numerBody = body.GetRange(0, overIndex);
         var denomBody = body.GetRange(overIndex + 1, body.Count - overIndex - 1);
+        if (groupPairs)
+        {
+            numerBody = DelimiterFunction.GroupDelimiterPairs(numerBody);
+            denomBody = DelimiterFunction.GroupDelimiterPairs(denomBody);
+        }
 
         var numerNode =
             numerBody.Count == 1 && numerBody[0] is OrdGroupParseNode numer

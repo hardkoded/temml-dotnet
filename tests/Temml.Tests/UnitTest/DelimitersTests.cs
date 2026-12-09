@@ -55,11 +55,162 @@ public sealed class DelimitersTests
         Assert.Equal(1, smallParse["size"].Number);
         Assert.Equal(4, bigParse["size"].Number);
         var subBaseDelimParseNode = Parse(@"\Big)^2")[0];
-        Assert.Equal("ordgroup", subBaseDelimParseNode["base"]["type"].Text);
-        // not 'delimisizing'
+        // supsub.js, not the parser, wraps an unpaired sized delimiter for Chromium.
+        Assert.Equal("delimsizing", subBaseDelimParseNode["base"]["type"].Text);
         Expect.ToParse(@"\bigg{(}");
         // Delimiter sizing works with argument inside braces
         Expect.ToParseLike(@"\bigg{(}", @"\bigg(");
+    }
+
+    // A delimiter size command should consume only its delimiter
+    [Fact]
+    public void ADelimiterSizeCommandShouldConsumeOnlyItsDelimiter()
+    {
+        Assert.Contains(
+            "minsize=\"1.2em\"",
+            TemmlRenderer.RenderToString(@"\big(a)"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "minsize=\"1.8em\"",
+            TemmlRenderer.RenderToString(@"\Big[]"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "minsize=\"1.2em\"",
+            TemmlRenderer.RenderToString(@"\big{(}x\big{)}"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // A sized delimiter should pair with its partner as a fence
+    [Fact]
+    public void ASizedDelimiterShouldPairWithItsPartnerAsAFence()
+    {
+        Assert.Contains(
+            "<mrow><mo fence=\"true\" form=\"prefix\" symmetric=\"true\" minsize=\"1.2em\"",
+            TemmlRenderer.RenderToString(@"\big(a)"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "<mo fence=\"true\" form=\"postfix\" stretchy=\"false\">)</mo></mrow>",
+            TemmlRenderer.RenderToString(@"\big(a)"),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(
+            2,
+            Expect.CountOf(TemmlRenderer.RenderToString(@"\bigl(a\bigr)"), "fence=\"true\"")
+        );
+        Assert.Contains(
+            "<mo fence=\"true\" form=\"postfix\" symmetric=\"true\" minsize=\"1.8em\"",
+            TemmlRenderer.RenderToString(@"(a\Big)"),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(
+            2,
+            Expect.CountOf(
+                TemmlRenderer.RenderToString(@"\bigl\langle a \bigr\rangle"),
+                "fence=\"true\""
+            )
+        );
+        Assert.Contains(
+            "fence=\"false\"",
+            TemmlRenderer.RenderToString(@"\big(a"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "fence=\"false\"",
+            TemmlRenderer.RenderToString(@"\bigm( a)"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // A script on a sized closing delimiter should apply to the pair
+    [Fact]
+    public void AScriptOnASizedClosingDelimiterShouldApplyToThePair()
+    {
+        var pair = TemmlRenderer.RenderToString(@"\Bigl( \frac a b \Bigr)^2");
+        Assert.Matches(
+            Expect.Pattern("^<math><msup><mrow><mo fence=\"true\" form=\"prefix\""),
+            pair
+        );
+        Assert.Contains(
+            "form=\"postfix\" symmetric=\"true\" minsize=\"1.8em\" maxsize=\"1.8em\">)</mo></mrow><mn>2</mn></msup>",
+            pair,
+            StringComparison.Ordinal
+        );
+        Assert.Matches(
+            Expect.Pattern("^<math><msub><mrow><mo fence=\"true\""),
+            TemmlRenderer.RenderToString(@"\big(x\big)_i")
+        );
+        // An unpaired sized delimiter in a supsub base keeps the Chromium workaround.
+        Assert.Contains(
+            "maxsize=\"1.8em\">)</mo><mrow></mrow></mrow><mn>2</mn></msup>",
+            TemmlRenderer.RenderToString(@"\Bigr)^2"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // Ordinary delimiters should preserve TeX scope
+    [Fact]
+    public void OrdinaryDelimitersShouldPreserveTeXScope()
+    {
+        Assert.Matches(
+            Expect.Pattern("^<math><mfrac>"),
+            TemmlRenderer.RenderToString(@"f(1\over2)")
+        );
+        Assert.Contains(
+            "<mi>𝐛</mi>",
+            TemmlRenderer.RenderToString(@"(\bf a) b"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // Matched delimiters should group in MathML
+    [Fact]
+    public void MatchedDelimitersShouldGroupInMathML()
+    {
+        Assert.Contains(
+            "<msup><mrow><mo fence=\"true\"",
+            TemmlRenderer.RenderToString("f(x)^2"),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(4, Expect.CountOf(TemmlRenderer.RenderToString("a[(b)]"), "fence=\"true\""));
+        Assert.Contains(
+            "<mn>0,1</mn>",
+            TemmlRenderer.RenderToString("[0,1)"),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(
+            2,
+            Expect.CountOf(TemmlRenderer.RenderToString("[0,1)+(x)"), "fence=\"true\"")
+        );
+        Assert.Equal(
+            4,
+            Expect.CountOf(TemmlRenderer.RenderToString(@"f(x)\over g(y)"), "fence=\"true\"")
+        );
+    }
+
+    // Unmatched delimiters should not replay macro definitions
+    [Fact]
+    public void UnmatchedDelimitersShouldNotReplayMacroDefinitions()
+    {
+        Assert.Equal(
+            TemmlRenderer.RenderToString("[0,1) x"),
+            TemmlRenderer.RenderToString(@"\newcommand\foo{x} [0,1) \foo")
+        );
+        Assert.Equal(
+            TemmlRenderer.RenderToString(@"\lvert"),
+            TemmlRenderer.RenderToString(@"\let\a\lvert \def\lvert{x} \a")
+        );
+        Assert.Equal(
+            TemmlRenderer.RenderToString(@"\langle"),
+            TemmlRenderer.RenderToString(@"\let\a\langle \let\langle\rangle \a")
+        );
+        Assert.Equal(
+            TemmlRenderer.RenderToString("(0,1] + f(x) x"),
+            TemmlRenderer.RenderToString(@"\newcommand\foo{x} (0,1] + f(x) \foo")
+        );
     }
 
     // An overline parser should work

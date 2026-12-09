@@ -4,13 +4,18 @@
 //   node tools/generate-fixtures.cjs <upstream-checkout> [output-directory] [commit]
 //
 // The checkout is an upstream Temml commit after 0.14.0 (the version number stays 0.14.0 until the next
-// release). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it from
-// the checkout's own sources first, in a copy so the clone stays clean:
+// release is ported). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it
+// from the checkout's own sources first, in a copy so the clone stays clean. Like upstream's `yarn build`,
+// run rollup and then node utils/insertPlugins.js, which embeds mhchem, texvc and physics:
 //
 //   mkdir temml-src && git -C <temml-clone> archive <commit> | tar -x -C temml-src
-//   cd temml-src && npm i --no-save rollup@4 && npx rollup --config ./utils/rollupConfig.mjs
+//   cd temml-src && npm i --no-save rollup@4
+//   sed -i 's/0\.14\.1/0.14.0/' src/postProcess.js   # only for a commit that already bumped the version
+//   npx rollup --config ./utils/rollupConfig.mjs && node utils/insertPlugins.js
 //   node <this-repo>/tools/generate-fixtures.cjs temml-src
 //
+// The committed fixtures come from upstream abf3a71 (Version 0.14.1) built this way, with the version patched
+// back to 0.14.0.
 // Pass the commit you used as the third argument to record it in manifest.json.
 
 "use strict";

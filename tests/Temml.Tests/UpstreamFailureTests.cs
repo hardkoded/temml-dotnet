@@ -14,10 +14,6 @@ public class UpstreamFailureTests
     [Theory]
     [InlineData(@"\@char{a}{b}{c}")]
     [InlineData(@"\char""")]
-    [InlineData("x^")]
-    [InlineData("x_")]
-    [InlineData(@"\frac2^34")]
-    [InlineData(@"\frac^234")]
     [InlineData(@"\def\x#1#{y}\x{b}")]
     public void ShouldThrowWhereUpstreamThrowsSomethingElse(string expression)
     {

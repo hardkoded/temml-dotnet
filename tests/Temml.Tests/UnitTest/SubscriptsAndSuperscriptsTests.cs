@@ -106,6 +106,28 @@ public sealed class SubscriptsAndSuperscriptsTests
         Expect.ToParseLike(@"x_\relax 2", "x_2");
     }
 
+    // A missing super/subscript group should give a ParseError, not a TypeError
+    [Theory]
+    [InlineData("x^")]
+    [InlineData("x_")]
+    [InlineData("{x^}")]
+    [InlineData(@"\frac{x_}{2}")]
+    [InlineData(@"x^\relax")]
+    public void AMissingSuperSubscriptGroupShouldGiveAParseErrorNotATypeError(string expr)
+    {
+        string markup;
+        try
+        {
+            markup = TemmlRenderer.RenderToString(expr);
+        }
+        catch (Exception e)
+        {
+            markup = e.ToString();
+        }
+
+        Assert.Contains("Expected group after", markup);
+    }
+
     // Deeply nested super and subscripts should have explicit scriptlevel
     [Fact]
     public void DeeplyNestedSuperAndSubscriptsShouldHaveExplicitScriptlevel()

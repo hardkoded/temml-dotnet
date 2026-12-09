@@ -1008,18 +1008,21 @@ internal sealed class Parser
     /// <summary>Handle a subscript or superscript with nice errors.</summary>
     private ParseNode HandleSupSubscript(string name)
     {
+        var symbolToken = Fetch();
+        var symbol = symbolToken.Text;
         Consume();
         ConsumeSpaces(); // ignore spaces before sup/subscript argument
         // Skip over allowed internal nodes such as \relax
-        ParseNode group;
+        ParseNode? group;
         do
         {
-            // Upstream throws a TypeError here when nothing follows, as in "x^".
-            group = ParseGroup(name)
-                ?? throw new InvalidOperationException(
-                    "Cannot read properties of null (reading 'type')"
-                );
+            group = ParseGroup(name);
         } while (group is InternalParseNode);
+
+        if (group is null)
+        {
+            throw new ParseError("Expected group after '" + symbol + "'", symbolToken);
+        }
 
         return group;
     }

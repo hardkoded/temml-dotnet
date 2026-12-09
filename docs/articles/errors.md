@@ -59,7 +59,7 @@ catch (ParseError error)
 | `RawMessage` | The description of the error without the position and context. |
 | `Position` | The zero-based offset of the problem in the input, or `null` when the error has no location. The message counts from one. |
 
-`ThrowOnError` only covers errors in the TeX. Any other exception propagates whatever the option says. A few malformed inputs, such as `x^`, make upstream Temml fail with a JavaScript `TypeError`. The port throws an `InvalidOperationException` for those, so catch it too when the TeX comes from users.
+`ThrowOnError` only covers errors in the TeX. Any other exception propagates whatever the option says. A few malformed inputs, such as `\char"`, make upstream Temml fail with a JavaScript `TypeError`. The port throws an `InvalidOperationException` for those, so catch it too when the TeX comes from users.
 
 ## Finding bad input at build time
 

@@ -28,6 +28,6 @@ Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the marku
 
 ## Differences
 
-- Where upstream fails with an error other than `ParseError` (for example `x^`), the port throws an `InvalidOperationException`.
+- Where upstream fails with an error other than `ParseError` (for example `\char"`), the port throws an `InvalidOperationException`.
 - Deeply nested input is rejected with `Maximum nesting depth exceeded`.
 - `\includegraphics` escapes apostrophes in its URL and alternative text, and `\data` rejects characters that are not valid in an attribute name.

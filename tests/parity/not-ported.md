@@ -37,6 +37,6 @@ Every assertion title of `test/unit-test.cjs` is a test method under `tests/Temm
 ## Fixtures
 
 `tests/Temml.Tests/Fixtures/manifest.json` lists under `skipped` the inputs on which upstream itself fails with an error
-other than `ParseError` (for example `x^` when rendered). They have no fixture.
+other than `ParseError` (for example `\char"` when rendered). They have no fixture.
 
 `definePreamble`, `render`, `renderMathInElement` and `postProcess` have no golden fixtures.

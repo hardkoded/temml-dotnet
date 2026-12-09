@@ -1,10 +1,10 @@
 {
   "upstream": "https://github.com/ronkok/Temml",
   "version": "0.14.0",
-  "commit": "123a830+aa22ee8+ee22647+12b516b",
-  "buildSha256": "6746e3341c2755f0e2d137a2b4a39f2db1ad44d6c810ac953ddc01e31a3b5284",
-  "cases": 4603,
-  "renderings": 32399,
+  "commit": "123a830+aa22ee8+ee22647+12b516b+f772cfc+48ae605",
+  "buildSha256": "0685c2df398d42cdd8c9456101f215f85846fc65a8e8a1bc5d7224028ed2bb50",
+  "cases": 4674,
+  "renderings": 32894,
   "optionSets": {
     "display": {
       "displayMode": true
@@ -55,14 +55,6 @@
   },
   "skipped": [
     "coverage/f3000c158235 \"\\\\@char{a}{b}{c}\": Error: Expected node of type textord, but got node of type mathord",
-    "extra/8c32b3e58070 \"x^\": TypeError: Cannot read properties of null (reading 'type')",
-    "extra/a298282641db \"x^\": TypeError: Cannot read properties of null (reading 'type')",
-    "extra/a8c1333c5a00 \"x_\": TypeError: Cannot read properties of null (reading 'type')",
-    "extra/c75350d1238d \"x_\": TypeError: Cannot read properties of null (reading 'type')",
-    "unit-test/0b1017f4ee53 \"\\\\char\\\"\": Error: Expected node of type textord, but got node of type mathord",
-    "unit-test/2fe77cbe943e \"x^\": TypeError: Cannot read properties of null (reading 'type')",
-    "unit-test/5e14fa3f09ab \"\\\\frac2^34\": TypeError: Cannot read properties of null (reading 'type')",
-    "unit-test/7001415b5d5f \"\\\\frac^234\": TypeError: Cannot read properties of null (reading 'type')",
-    "unit-test/ff4137daa859 \"x_\": TypeError: Cannot read properties of null (reading 'type')"
+    "unit-test/0b1017f4ee53 \"\\\\char\\\"\": Error: Expected node of type textord, but got node of type mathord"
   ]
 }

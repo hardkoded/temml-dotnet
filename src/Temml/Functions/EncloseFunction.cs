@@ -166,23 +166,16 @@ internal static class EncloseFunction
         }
 
         var isOver = group.Label == "\\overline";
+        // U+203E's Unicode name, "overline", reads well in a screen reader.
         var rule = new MathNode("mo", [new TextNode(isOver ? "\u203e" : "_")]);
         rule.SetAttribute("stretchy", "true");
-        rule.Style["display"] = "none";
+        // line is rendered by Gecko or non-browser user agents.
         var line = new MathNode(isOver ? "mover" : "munder", [body, rule]);
         line.SetAttribute(isOver ? "accent" : "accentunder", "true");
-        // CSS browsers draw a rule that follows the base width. MathML consumers
-        // that ignore CSS can still render the stretchable accent.
-        if (isOver)
-        {
-            line.Style["borderTop"] = "0.065em solid";
-            line.Style["paddingTop"] = "0.1em";
-        }
-        else
-        {
-            line.Style["borderBottom"] = "0.065em solid";
-            line.Style["paddingBottom"] = "0.1em";
-        }
+        // Firefox stretches the <mo> to the base width, so it renders the <mo>.
+        // Chromium and WebKit do not stretch it reliably. For them, the Temml CSS
+        // hides the <mo> and draws a border instead.
+        line.Classes.Add(isOver ? "tml-overline" : "tml-underline");
 
         // Keep the enclosing row so decorated operator names retain their usual spacing.
         return new MathNode("mrow", [line]);

@@ -15,6 +15,9 @@ internal sealed class Parser
     // Counts nested ParseExpression and ParseFunction calls. RecursionGuard also watches the real stack.
     private const int MaxDepth = 3000;
 
+    // Maps to `precomposedPrimes` in Parser.js.
+    private static readonly string[] PrecomposedPrimes = ["\\dprime", "\\trprime", "\\qprime"];
+
     private static readonly HashSet<string> BinLeftCancellers = new(StringComparer.Ordinal)
     {
         "bin",
@@ -1111,6 +1114,20 @@ internal sealed class Parser
                 {
                     primes.Add(prime);
                     Consume();
+                }
+
+                // Runs of 2-4 apostrophes use the corresponding precomposed prime glyph.
+                var precomposedIndex = primes.Count - 2;
+                if (precomposedIndex >= 0 && precomposedIndex < PrecomposedPrimes.Length)
+                {
+                    primes.Clear();
+                    primes.Add(
+                        new TextOrdParseNode
+                        {
+                            Mode = Mode,
+                            Text = PrecomposedPrimes[precomposedIndex],
+                        }
+                    );
                 }
 
                 // If there's a superscript following the primes, combine that superscript in with them.

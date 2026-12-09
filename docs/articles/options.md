@@ -39,7 +39,7 @@ var markup = TemmlRenderer.RenderToString(tex, options);
 | `Wrap` | `TemmlWrap` | `None` | Soft line breaks in inline math. See below. |
 | `Xml` | `bool` | `false` | Writes the MathML namespace on the `<math>` element, for consumers that need it. |
 | `ColorIsTextColor` | `bool` | `false` | Makes `\color` take an argument, like `\textcolor`, as old MathJax and KaTeX did. |
-| `Strict` | `bool` | `false` | Rejects conveniences that LaTeX itself does not accept. |
+| `Strict` | `bool` | `false` | Rejects conveniences that LaTeX itself does not accept. A bare comma between digits is then punctuation, as in TeX; `{,}` still builds one number. |
 | `Trust` | `bool` | `false` | Allows commands that load resources or set HTML attributes. See [Security](security.md). |
 | `TrustHandler` | `Func<TemmlTrustContext, bool>?` | `null` | Decides for each such command. When set, it decides instead of `Trust`. |
 | `MaxSize` | pair of `double` | unlimited | Caps user-specified sizes: the first number in `em`, the second in `pt`. |

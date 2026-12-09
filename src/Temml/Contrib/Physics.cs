@@ -11,7 +11,7 @@ namespace Temml;
 /// The original version of the upstream file is Copyright (c) 2015-2016 Kolen Cheung
 /// &lt;https://github.com/ickc/MathJax-third-party-extensions&gt;, licensed under the Apache License,
 /// Version 2.0. Upstream revised it to be called from Temml instead of MathJax and to leave out \Re and
-/// \Im, and releases the revision under the MIT license.
+/// \Im and \pdv (which would conflict with \pdv from the LaTeX derivative package), and releases the revision under the MIT license.
 /// </remarks>
 internal static class Physics
 {

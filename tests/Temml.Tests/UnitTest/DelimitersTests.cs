@@ -55,8 +55,8 @@ public sealed class DelimitersTests
         Assert.Equal(1, smallParse["size"].Number);
         Assert.Equal(4, bigParse["size"].Number);
         var subBaseDelimParseNode = Parse(@"\Big)^2")[0];
-        Assert.Equal("ordgroup", subBaseDelimParseNode["base"]["type"].Text);
-        // not 'delimisizing'
+        // supsub.js, not the parser, wraps an unpaired sized delimiter for Chromium.
+        Assert.Equal("delimsizing", subBaseDelimParseNode["base"]["type"].Text);
         Expect.ToParse(@"\bigg{(}");
         // Delimiter sizing works with argument inside braces
         Expect.ToParseLike(@"\bigg{(}", @"\bigg(");

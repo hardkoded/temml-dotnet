@@ -69,6 +69,12 @@ internal static class SupSubFunction
                 ? BuildMathML.BuildGroup(baseNode.BodyList[0], style)
                 : BuildMathML.BuildGroup(baseNode, style),
         };
+        if (baseNode is DelimSizingParseNode)
+        {
+            // Chromium mis-renders an unpaired sized delimiter if it is the base of a supsub.
+            // So wrap it in an <mrow>, along with an empty <mrow>.
+            children[0] = new MathNode("mrow", [children[0], new MathNode("mrow")]);
+        }
 
         // (Sub|super)scripts should not shrink beyond MathML scriptlevel 2 aka \scriptscriptstyle
         // Ref: https://w3c.github.io/mathml-core/#the-displaystyle-and-scriptlevel-attributes

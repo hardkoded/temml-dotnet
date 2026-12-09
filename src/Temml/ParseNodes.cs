@@ -443,6 +443,10 @@ internal sealed class DelimiterParseNode : ParseNode
     internal string Left { get; set; } = string.Empty;
 
     internal string Right { get; set; } = string.Empty;
+
+    internal int? LeftSize { get; set; }
+
+    internal int? RightSize { get; set; }
 }
 
 /// <summary>"delimsizing".</summary>

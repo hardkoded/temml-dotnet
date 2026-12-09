@@ -121,4 +121,81 @@ public sealed class ColorAndSpacingTests
             StringComparison.Ordinal
         );
     }
+
+    // A math operator should get a leading thin space after an ord-like group (issue 144)
+    [Fact]
+    public void AMathOperatorShouldGetALeadingThinSpaceAfterAnOrdLikeGroupIssue144()
+    {
+        // The leading space sits right before the operator name. (A trailing space always follows it.)
+        const string LeadSin = "<mspace width=\"0.1667em\"></mspace><mi>sin</mi>";
+        foreach (
+            var tex in new[]
+            {
+                @"g(x)\sin x",
+                @"e^{g(x)\sin x}",
+                @"\{x\}\sin x",
+                @"x^2\sin x",
+                @"(x)^2\sin x",
+                @"\frac12\sin x",
+                @"\sqrt2\sin x",
+                @"\hat x\sin x",
+            }
+        )
+        {
+            Assert.Contains(LeadSin, TemmlRenderer.RenderToString(tex), StringComparison.Ordinal);
+        }
+
+        Assert.Contains(
+            "<mspace width=\"0.1667em\"></mspace><mi>sgn</mi>",
+            TemmlRenderer.RenderToString(@"x^2\operatorname{sgn} x"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // A math operator should not get a leading thin space after an open, bin, rel, or unary sign
+    [Fact]
+    public void AMathOperatorShouldNotGetALeadingThinSpaceAfterAnOpenBinRelOrUnarySign()
+    {
+        const string LeadSin = "<mspace width=\"0.1667em\"></mspace><mi>sin</mi>";
+        // Temml deliberately departs from TeX for a unary minus. No space after it.
+        foreach (
+            var tex in new[]
+            {
+                @"(\sin x)",
+                @"a-\sin x",
+                @"a=\sin x",
+                @"a=^b\sin x",
+                @"a=-\sin x",
+                @"-\sin x",
+            }
+        )
+        {
+            Assert.DoesNotContain(
+                LeadSin,
+                TemmlRenderer.RenderToString(tex),
+                StringComparison.Ordinal
+            );
+        }
+    }
+
+    // A math operator after another operator with scripts should not get a doubled space
+    [Fact]
+    public void AMathOperatorAfterAnotherOperatorWithScriptsShouldNotGetADoubledSpace()
+    {
+        const string LeadSin = "<mspace width=\"0.1667em\"></mspace><mi>sin</mi>";
+        foreach (var tex in new[] { @"\lim_x\sin x", @"\sum_i\sin x", @"\int_0^1\sin x" })
+        {
+            Assert.DoesNotContain(
+                LeadSin,
+                TemmlRenderer.RenderToString(tex),
+                StringComparison.Ordinal
+            );
+        }
+
+        Assert.DoesNotContain(
+            "<mspace width=\"0.1667em\"></mspace><mi>log</mi>",
+            TemmlRenderer.RenderToString(@"\log\log x"),
+            StringComparison.Ordinal
+        );
+    }
 }

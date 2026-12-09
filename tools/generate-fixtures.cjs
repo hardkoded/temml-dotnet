@@ -17,11 +17,11 @@
 //
 // Pass the commit you used as the third argument to record it in manifest.json.
 //
-// Baseline of the committed fixtures: upstream 123a830 with aa22ee8, ee22647 and 12b516b cherry-picked in
-// that order (git cherry-pick aa22ee8 ee22647 12b516b). Building that tree as above reproduces every
-// .jsonl file byte for byte. Only buildSha256 differs, because it hashes the build output, which depends
-// on the rollup version. When the missing upstream commits are ported, regenerate from upstream main and
-// update this paragraph.
+// Baseline of the committed fixtures: upstream abf3a71 (0.14.1, main after 48ae605), with the version string
+// 0.14.1 replaced by 0.14.0 in the build copy (sed -i 's/0\.14\.1/0.14.0/' utils/temml.cjs src/postProcess.js
+// after insertPlugins.js), because the port stays at 0.14.0. Building it as above reproduces every .jsonl
+// file byte for byte. Only buildSha256 differs, because it hashes the build output, which depends on the
+// rollup version.
 
 "use strict";
 

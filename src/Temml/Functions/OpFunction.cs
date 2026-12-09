@@ -17,6 +17,11 @@ internal static class OpFunction
             "close",
             "leftright",
             "font",
+            "delimiter",
+            "supsub",
+            "genfrac",
+            "sqrt",
+            "accent",
         };
 
     private static readonly Dictionary<string, string> SingleCharBigOps = new(

@@ -202,7 +202,8 @@ internal static class BuildMathML
             }
 
             if (
-                lastGroup?.Type == "mn"
+                !style.Strict
+                && lastGroup?.Type == "mn"
                 && i < groupArray.Count - 1
                 && groupArray[i + 1].Type == "mn"
                 && IsComma(expression, i)
@@ -387,6 +388,7 @@ internal static class BuildMathML
         return node.Type == "atom"
             && node.Text == ","
             // Don't consolidate if there is a space after the comma.
+            // (In strict mode, the caller never consolidates a bare comma. TeX compatibility.)
             && node.Loc is not null
             && followingNode.Loc is not null
             && node.Loc.End == followingNode.Loc.Start;

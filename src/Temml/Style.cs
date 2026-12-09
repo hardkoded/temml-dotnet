@@ -16,10 +16,11 @@ internal sealed class Style
 
     private double _fontSize = 1.0;
 
-    internal Style(int level, double[] maxSize)
+    internal Style(int level, double[] maxSize, bool strict = false)
     {
         Level = level;
         MaxSize = maxSize;
+        Strict = strict;
     }
 
     /// <summary>0 to 3: displaystyle, textstyle, scriptstyle and scriptscriptstyle.</summary>
@@ -43,6 +44,9 @@ internal sealed class Style
 
     /// <summary>The em and point limits.</summary>
     internal double[] MaxSize { get; }
+
+    /// <summary>True when the strict option is set.</summary>
+    internal bool Strict { get; }
 
     internal Style WithLevel(int n) => Extend(style => style.Level = n);
 
@@ -95,11 +99,12 @@ internal sealed class Style
             ["fontWeight"] = FontWeight,
             ["fontShape"] = FontShape,
             ["maxSize"] = string.Join(",", MaxSize.Select(JsNumber.ToString)),
+            ["strict"] = Strict ? "true" : "false",
         };
 
     private Style Extend(Action<Style> extension)
     {
-        var style = new Style(Level, MaxSize)
+        var style = new Style(Level, MaxSize, Strict)
         {
             Color = Color,
             Font = Font,

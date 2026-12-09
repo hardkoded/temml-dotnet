@@ -17,21 +17,8 @@ internal static class ParseTree
             );
         }
 
-        List<ParseNode> tree;
-        Parser parser;
-        try
-        {
-            parser = NewParser(toParse, settings);
-            tree = parser.Parse();
-        }
-        catch (ParseError error) when (error.Message == " Unmatched delimiter")
-        {
-            // Abandon the attempt to wrap delimiter pairs in an <mrow>.
-            // Try again, and put each delimiter into an <mo> element.
-            settings.WrapDelimiterPairs = false;
-            parser = NewParser(toParse, settings);
-            tree = parser.Parse();
-        }
+        var parser = NewParser(toParse, settings);
+        var tree = parser.Parse();
 
         // LaTeX ignores a \tag placed outside an AMS environment.
         if (!(tree.Count > 0 && tree[0] is ArrayParseNode { AddEqnNum: true }))

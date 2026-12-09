@@ -94,6 +94,71 @@ internal static class DelimiterFunction
     internal static HashSet<string> RightDelimiterNames { get; } =
         new(LeftToRight.Values, StringComparer.Ordinal);
 
+    /// <summary>
+    /// Group delimiters only after parsing has determined the scope of TeX commands
+    /// such as \over and \bf. Ordinary parentheses do not begin or end a TeX group.
+    /// Maps to groupDelimiterPairs.
+    /// </summary>
+    internal static List<ParseNode> GroupDelimiterPairs(List<ParseNode> body)
+    {
+        if (body.Count < 2)
+        {
+            return body;
+        }
+
+        var grouped = new List<ParseNode>();
+        var openings = new List<(int Index, string Text, int Size)>();
+        foreach (var node in body)
+        {
+            // A closing delimiter may carry a script, e.g. f(x)^2
+            var symbol = node is SupSubParseNode { Base: { } supSubBase } ? supSubBase : node;
+            var end = DelimiterEnd(symbol);
+            if (
+                end is { Close: true } closing
+                && openings.Count > 0
+                && LeftToRight[openings[openings.Count - 1].Text] == closing.Text
+            )
+            {
+                var top = openings[openings.Count - 1];
+                openings.RemoveAt(openings.Count - 1);
+                var delimiter = new DelimiterParseNode
+                {
+                    Mode = symbol.Mode,
+                    Left = top.Text,
+                    LeftSize = top.Size,
+                    Body = grouped.GetRange(top.Index + 1, grouped.Count - top.Index - 1),
+                    Right = closing.Text,
+                    RightSize = closing.Size,
+                };
+                grouped.RemoveRange(top.Index + 1, grouped.Count - top.Index - 1);
+                grouped[top.Index] =
+                    ReferenceEquals(node, symbol) ? delimiter
+                    : node is SupSubParseNode supSub
+                        ? new SupSubParseNode
+                        {
+                            Mode = supSub.Mode,
+                            Loc = supSub.Loc,
+                            Base = delimiter,
+                            Sup = supSub.Sup,
+                            Sub = supSub.Sub,
+                            IsFollowedByDelimiter = supSub.IsFollowedByDelimiter,
+                            Stack = supSub.Stack,
+                        }
+                    : node;
+                continue;
+            }
+
+            if (end is { Open: true } opening && ReferenceEquals(node, symbol))
+            {
+                openings.Add((grouped.Count, opening.Text, opening.Size));
+            }
+
+            grouped.Add(node);
+        }
+
+        return grouped;
+    }
+
     /// <summary>Maps to delimiters.</summary>
     internal static HashSet<string> Delimiters { get; } =
         new(StringComparer.Ordinal)
@@ -239,7 +304,16 @@ internal static class DelimiterFunction
             },
             DelimiterHandler,
             (group, style) =>
-                FencedRow(group.Body, group.Left, group.Right, group.Mode, false, style)
+                FencedRow(
+                    group.Body,
+                    group.Left,
+                    group.Right,
+                    group.Mode,
+                    false,
+                    style,
+                    group.LeftSize,
+                    group.RightSize
+                )
         );
 
         registrar.DefineFunction<MiddleParseNode>(
@@ -316,13 +390,64 @@ internal static class DelimiterFunction
         return symDelim;
     }
 
-    private static MathNode MakeFenceMo(string delim, TemmlMode mode, string form, bool isStretchy)
+    // If a node can be one end of a delimiter pair, return its text, its size (if any),
+    // and whether it can open or close a pair. Otherwise, return null.
+    private static (string Text, int Size, bool Open, bool Close)? DelimiterEnd(ParseNode node)
+    {
+        if (node is AtomParseNode { Family: "open" or "close" } atom)
+        {
+            return (
+                atom.Text!,
+                0,
+                atom.Family == "open" && LeftDelimiterNames.Contains(atom.Text!),
+                atom.Family == "close"
+            );
+        }
+
+        if (node is DelimSizingParseNode { Mclass: not "mrel" } sizing)
+        {
+            // E.g. \big(. \bigl can only open, \bigr can only close, and \big can do either.
+            return (
+                sizing.Delim,
+                sizing.Size,
+                sizing.Mclass != "mclose" && LeftDelimiterNames.Contains(sizing.Delim),
+                sizing.Mclass != "mopen" && RightDelimiterNames.Contains(sizing.Delim)
+            );
+        }
+
+        return null;
+    }
+
+    private static MathNode MakeFenceMo(
+        string delim,
+        TemmlMode mode,
+        string form,
+        bool isStretchy,
+        int size = 0
+    )
     {
         var text = delim == "." ? string.Empty : delim;
         var node = new MathNode("mo", [BuildMathML.MakeText(text, mode)]);
         node.SetAttribute("fence", "true");
         node.SetAttribute("form", form);
-        node.SetAttribute("stretchy", isStretchy ? "true" : "false");
+        if (size > 0)
+        {
+            // A sized delimiter in a pair, e.g. \big(a)
+            if (NeedExplicitStretch.Contains(delim))
+            {
+                node.SetAttribute("stretchy", "true");
+            }
+
+            node.SetAttribute("symmetric", "true");
+            var height = JsNumber.ToString(SizeToMaxHeight[size]) + "em";
+            node.SetAttribute("minsize", height);
+            node.SetAttribute("maxsize", height);
+        }
+        else
+        {
+            node.SetAttribute("stretchy", isStretchy ? "true" : "false");
+        }
+
         return node;
     }
 
@@ -333,14 +458,16 @@ internal static class DelimiterFunction
         string right,
         TemmlMode mode,
         bool isStretchy,
-        Style style
+        Style style,
+        int leftSize = 0,
+        int rightSize = 0
     )
     {
         var inner = BuildMathML.BuildExpression(body, style);
 
-        inner.Insert(0, MakeFenceMo(left, mode, "prefix", isStretchy));
+        inner.Insert(0, MakeFenceMo(left, mode, "prefix", isStretchy, leftSize));
 
-        var rightNode = MakeFenceMo(right, mode, "postfix", isStretchy);
+        var rightNode = MakeFenceMo(right, mode, "postfix", isStretchy, rightSize);
         if (body.Count > 0 && body[body.Count - 1] is ColorParseNode { IsTextColor: false } color)
         {
             rightNode.SetAttribute("mathcolor", color.Color);
@@ -359,25 +486,14 @@ internal static class DelimiterFunction
     {
         var delim = CheckDelimiter(args[0], context.FuncName);
         var (mclass, size) = DelimiterSizes[context.FuncName];
-        var delimNode = new DelimSizingParseNode
+
+        // If this delimiter is the base of a supsub, supsub.js works around a Chromium bug.
+        return new DelimSizingParseNode
         {
             Mode = context.Parser.Mode,
             Size = size,
             Mclass = mclass,
             Delim = delim.Text!,
-        };
-        var nextToken = context.Parser.Fetch().Text;
-        if (nextToken is not ("^" or "_"))
-        {
-            return delimNode;
-        }
-
-        // Chromium mis-renders a sized delim if it is the base of a supsub.
-        // So wrap it in a ordgroup.
-        return new OrdGroupParseNode
-        {
-            Mode = TemmlMode.Math,
-            Body = [delimNode, new OrdGroupParseNode { Mode = TemmlMode.Math }],
         };
     }
 
@@ -476,39 +592,12 @@ internal static class DelimiterFunction
             };
         }
 
-        if (!parser.Settings.WrapDelimiterPairs)
+        return new AtomParseNode
         {
-            // Treat this token as an ordinary symbol.
-            return new AtomParseNode
-            {
-                Mode = TemmlMode.Math,
-                Family = "open",
-                Loc = context.Token!.Loc,
-                Text = funcName,
-            };
-        }
-
-        // Otherwise, try to wrap a pair of delimiters with an <mrow>.
-        var rightDelim = LeftToRight[funcName];
-
-        // Parse the inner expression, looking for the corresponding right delimiter.
-        var body = parser.ParseExpression(false, rightDelim, false);
-        if (parser.Fetch().Text != rightDelim)
-        {
-            // We were unable to find a matching right delimiter.
-            // Throw control back to renderToMathMLTree.
-            // It will reparse the entire expression with wrapDelimiterPairs set to false.
-            throw new ParseError("Unmatched delimiter");
-        }
-
-        parser.Consume();
-
-        return new DelimiterParseNode
-        {
-            Mode = parser.Mode,
-            Body = body,
-            Left = funcName,
-            Right = rightDelim,
+            Mode = TemmlMode.Math,
+            Family = "open",
+            Loc = context.Token!.Loc,
+            Text = funcName,
         };
     }
 }

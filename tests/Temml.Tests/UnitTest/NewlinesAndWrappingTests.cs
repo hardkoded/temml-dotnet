@@ -124,4 +124,16 @@ public sealed class NewlinesAndWrappingTests
         );
         Assert.Equal(2, Build(@"x^{\textcolor{red}{-yz}}")[0]["children"].Length);
     }
+
+    // \pdv should keep its whole numerator
+    [Fact]
+    public void PdvShouldKeepItsWholeNumerator()
+    {
+        Expect.ToParseLike(@"\pdv{f}{x}", @"\frac{\partial f}{\partial x}");
+        Expect.ToParseLike(@"\pdv{xy}{t}", @"\frac{\partial xy}{\partial t}");
+        Expect.ToParseLike(@"\pdv{f(x)}{x}", @"\frac{\partial f(x)}{\partial x}");
+        Expect.ToParseLike(@"\pdv{\mathbf{B}}{t}", @"\frac{\partial \mathbf{B}}{\partial t}");
+        Expect.ToParseLike(@"\pdv*{\mathbf{B}}{t}", @"\frac{\partial}{\partial t} \mathbf{B}");
+        Expect.ToParseLike(@"\pdv{f}{x,y}", @"\frac{\partial^2 f}{\partial x\,\partial y}");
+    }
 }

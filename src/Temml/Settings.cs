@@ -66,8 +66,6 @@ internal sealed class Settings
 
     internal int MaxExpand { get; }
 
-    internal bool WrapDelimiterPairs { get; set; } = true;
-
     /// <summary>
     /// Whether potentially dangerous input is allowed. When the context has a URL, its protocol is filled in
     /// first, and an invalid protocol is never trusted.

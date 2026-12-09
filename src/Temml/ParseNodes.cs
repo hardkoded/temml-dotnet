@@ -443,6 +443,12 @@ internal sealed class DelimiterParseNode : ParseNode
     internal string Left { get; set; } = string.Empty;
 
     internal string Right { get; set; } = string.Empty;
+
+    /// <summary>The size of a sized left delimiter, e.g. \big(a). 0 when it has none.</summary>
+    internal int LeftSize { get; set; }
+
+    /// <summary>The size of a sized right delimiter. 0 when it has none.</summary>
+    internal int RightSize { get; set; }
 }
 
 /// <summary>"delimsizing".</summary>

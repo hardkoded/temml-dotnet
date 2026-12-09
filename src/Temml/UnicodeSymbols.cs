@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Darío Kondratiuk
 // SPDX-License-Identifier: MIT
 
-// Generated from upstream Temml 0.14.0. Do not edit by hand.
+// Generated from upstream Temml 0.14.1. Do not edit by hand.
 
 namespace Temml;
 

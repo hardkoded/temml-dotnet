@@ -34,7 +34,7 @@ internal static class BuiltinRegistry
     internal static ConcurrentDictionary<string, TemmlMacro> Macros { get; }
 
     // Later definitions replace earlier ones, so this is the order of the definitions in upstream's
-    // dist/temml.cjs. tip.js and toggle.js are not imported by upstream 0.14.0.
+    // dist/temml.cjs. tip.js and toggle.js are not imported by upstream 0.14.1.
     private static BuiltinRegistrar Register()
     {
         var registrar = new BuiltinRegistrar();

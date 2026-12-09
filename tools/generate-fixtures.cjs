@@ -3,19 +3,18 @@
 //
 //   node tools/generate-fixtures.cjs <upstream-checkout> [output-directory] [commit]
 //
-// The checkout is an upstream Temml commit after 0.14.0 (the version number stays 0.14.0 until the next
-// release is ported). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it
+// The checkout is an upstream Temml commit, the release the port follows or a later one (its version number
+// is patched to the port's, see below). Upstream commits utils/temml.cjs only now and then, so it can lag behind src/. Build it
 // from the checkout's own sources first, in a copy so the clone stays clean. Like upstream's `yarn build`,
 // run rollup and then node utils/insertPlugins.js, which embeds mhchem, texvc and physics:
 //
 //   mkdir temml-src && git -C <temml-clone> archive <commit> | tar -x -C temml-src
 //   cd temml-src && npm i --no-save rollup@4
-//   sed -i 's/0\.14\.1/0.14.0/' src/postProcess.js   # only for a commit that already bumped the version
+//   sed -i 's/0\.14\.1/<port version>/' src/postProcess.js   # only for a commit whose version differs from the port's
 //   npx rollup --config ./utils/rollupConfig.mjs && node utils/insertPlugins.js
 //   node <this-repo>/tools/generate-fixtures.cjs temml-src
 //
-// The committed fixtures come from upstream abf3a71 (Version 0.14.1) built this way, with the version patched
-// back to 0.14.0.
+// The committed fixtures come from upstream abf3a71 (Version 0.14.1) built this way.
 // Pass the commit you used as the third argument to record it in manifest.json.
 
 "use strict";
@@ -25,7 +24,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Module = require("module");
 
-const VERSION = "0.14.0";
+const VERSION = "0.14.1";
 
 if (process.argv.length < 3) {
   console.error("usage: node tools/generate-fixtures.cjs <upstream-checkout> [output-directory] [commit]");

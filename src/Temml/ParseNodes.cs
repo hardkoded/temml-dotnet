@@ -114,7 +114,7 @@ internal sealed class OrdGroupParseNode : ParseNode
     internal bool SuppressBaseShift { get; set; }
 }
 
-/// <summary>"toggle": made by the parser for \toggle ... \endtoggle. Upstream 0.14.0 registers no builder.</summary>
+/// <summary>"toggle": made by the parser for \toggle ... \endtoggle. Upstream 0.14.1 registers no builder.</summary>
 internal sealed class ToggleParseNode : ParseNode
 {
     internal override string Type => "toggle";
@@ -417,7 +417,7 @@ internal sealed class ArrayParseNode : ParseNode
 
     internal Measurement? Arraycolsep { get; set; }
 
-    /// <summary>Read by parseTree; nothing in upstream 0.14.0 sets it.</summary>
+    /// <summary>Read by parseTree; nothing in upstream 0.14.1 sets it.</summary>
     internal bool AddEqnNum { get; set; }
 }
 

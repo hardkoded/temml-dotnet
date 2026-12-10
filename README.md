@@ -4,7 +4,7 @@
 
 Convert TeX math to MathML, in C#.
 
-It is an unofficial community port of [Temml](https://github.com/ronkok/Temml) by Ron Kok. It ports upstream 0.14.0. The output is [MathML](https://www.w3.org/TR/mathml-core/), which browsers display without any script.
+It is an unofficial community port of [Temml](https://github.com/ronkok/Temml) by Ron Kok. It ports upstream 0.14.1. The output is [MathML](https://www.w3.org/TR/mathml-core/), which browsers display without any script.
 
 To learn more, read the [documentation](https://www.hardkoded.com/temml-dotnet/).
 

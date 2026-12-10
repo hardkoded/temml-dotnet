@@ -1,6 +1,6 @@
 # Migrating from upstream
 
-This package ports [Temml](https://github.com/ronkok/Temml) 0.14.0. The behavior follows upstream; the names follow .NET conventions.
+This package ports [Temml](https://github.com/ronkok/Temml) 0.14.1. The behavior follows upstream; the names follow .NET conventions.
 
 ## Entry points
 

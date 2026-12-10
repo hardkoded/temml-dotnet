@@ -11,5 +11,5 @@ namespace Temml;
 internal static class PostProcess
 {
     /// <summary>Maps to version.</summary>
-    internal const string Version = "0.14.0";
+    internal const string Version = "0.14.1";
 }

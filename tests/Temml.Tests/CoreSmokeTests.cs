@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Temml.Tests;
 
-/// <summary>Smoke tests of the core. The expected markup is the output of upstream Temml 0.14.0.</summary>
+/// <summary>Smoke tests of the core. The expected markup is the output of upstream Temml 0.14.1.</summary>
 public class CoreSmokeTests
 {
     public static TheoryData<string, TemmlOptions?, string> Cases =>

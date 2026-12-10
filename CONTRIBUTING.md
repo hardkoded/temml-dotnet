@@ -1,6 +1,6 @@
 # Contributing
 
-This is an unofficial community port of [Temml](https://github.com/ronkok/Temml) to .NET. It currently ports upstream 0.14.0 (commit `ac68f15`). When the ported upstream commit moves, update that line here, in `README.md`, in `CLAUDE.md`, and in `COMPATIBILITY.md` in the same change.
+This is an unofficial community port of [Temml](https://github.com/ronkok/Temml) to .NET. It currently ports upstream 0.14.1 (commit `abf3a71`). When the ported upstream commit moves, update that line here, in `README.md`, in `CLAUDE.md`, and in `COMPATIBILITY.md` in the same change.
 
 Every C# file starts with this header:
 

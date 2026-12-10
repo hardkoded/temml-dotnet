@@ -33,7 +33,7 @@ Converts TeX math to MathML. Maps to temml.js, the main entry point of Temml.
 
 
 ```csharp
-public const string Version = "0.14.0"
+public const string Version = "0.14.1"
 ```
 
 

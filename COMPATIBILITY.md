@@ -4,11 +4,11 @@ This port tracks [ronkok/Temml](https://github.com/ronkok/Temml).
 
 | | |
 | --- | --- |
-| Upstream version | 0.14.0 |
-| Upstream tag | `v0.14.0` |
-| Upstream commit | `ac68f15` |
+| Upstream version | 0.14.1 |
+| Upstream tag | `v0.14.1` |
+| Upstream commit | `abf3a71` |
 
-The release commit that carries the tag holds only `dist/` and `contrib/`. The sources, tests, and documentation of the release are in its parent, `4ffdf0e` ("Version 0.14.0"). Commits after the release are not ported.
+The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, the tests, and `dist/`. Commits after the release are not ported.
 
 ## Scope
 
@@ -24,7 +24,7 @@ The behavior and the markup follow upstream. The C# names are listed in [Migrati
 
 ## Tests
 
-Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `abf3a71` (the manifest records it; its version number is patched back to 0.14.0). The fixtures are the only thing that follows a post-0.14.0 upstream commit: they carry its new test cases, such as the `\bordermatrix` top-left case, and the port's rendering matches them. Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
+Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `abf3a71`, the 0.14.1 release (the manifest records it). Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
 
 ## Differences
 

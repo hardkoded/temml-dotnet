@@ -236,6 +236,8 @@ internal static class AccentFunction
             accentNode.Classes.Add("wbk-acc");
         }
 
-        return new MathNode(tag, [BuildMathML.BuildGroup(group.Base, style), accentNode]);
+        // MakeRow() wraps a document fragment, such as \operatorname{ab}, in an <mrow>.
+        var baseNode = BuildMathML.MakeRow([BuildMathML.BuildGroup(group.Base, style)]);
+        return new MathNode(tag, [baseNode, accentNode]);
     }
 }

@@ -63,11 +63,13 @@ internal static class SupSubFunction
             }
         }
 
+        // A named operator can build a document fragment with several nodes.
+        // MakeRow() wraps a fragment in an <mrow>, so that it counts as one child.
         var children = new List<MathDomNode>
         {
             group.Stack && baseNode!.BodyList!.Count == 1
-                ? BuildMathML.BuildGroup(baseNode.BodyList[0], style)
-                : BuildMathML.BuildGroup(baseNode, style),
+                ? BuildMathML.MakeRow([BuildMathML.BuildGroup(baseNode.BodyList[0], style)])
+                : BuildMathML.MakeRow([BuildMathML.BuildGroup(baseNode, style)]),
         };
         if (baseNode is DelimSizingParseNode)
         {
@@ -83,7 +85,7 @@ internal static class SupSubFunction
         var childStyle = style.InSubOrSup();
         if (group.Sub is not null)
         {
-            var sub = BuildMathML.BuildGroup(group.Sub, childStyle);
+            var sub = BuildMathML.MakeRow([BuildMathML.BuildGroup(group.Sub, childStyle)]);
             if (style.Level == 3)
             {
                 sub.SetAttribute("scriptlevel", "2");
@@ -94,7 +96,7 @@ internal static class SupSubFunction
 
         if (group.Sup is not null)
         {
-            var sup = BuildMathML.BuildGroup(group.Sup, childStyle);
+            var sup = BuildMathML.MakeRow([BuildMathML.BuildGroup(group.Sup, childStyle)]);
             if (style.Level == 3)
             {
                 sup.SetAttribute("scriptlevel", "2");

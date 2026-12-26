@@ -37,6 +37,104 @@ public sealed class SymbolsAndSafetyTests
         );
     }
 
+    // A base or script that builds several nodes should be wrapped in an <mrow>
+    [Fact]
+    public void ABaseOrScriptThatBuildsSeveralNodesShouldBeWrappedInAnMrow()
+    {
+        Assert.Contains(
+            @"</mi></mrow><mn>2</mn></msup>",
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}^2"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"<msup><mn>2</mn><mrow><mi>ab</mi>",
+            TemmlRenderer.RenderToString(@"2^\operatorname{ab}"),
+            StringComparison.Ordinal
+        );
+        Expect.ToBuild(@"2^{2^{2^\operatorname{ab}}}");
+        Assert.Contains(
+            @"<msub><mi>x</mi><mrow><mi>ab</mi>",
+            TemmlRenderer.RenderToString(@"x_\operatorname{ab}"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"<munder><mrow><mi>ab</mi>",
+            TemmlRenderer.RenderToString(@"\underset{x}{\operatorname{ab}}"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"<mover><mrow><mi>ab</mi>",
+            TemmlRenderer.RenderToString(@"\overrightarrow{\operatorname{ab}}"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // A script on \textcolor should not get the color
+    [Fact]
+    public void AScriptOnTextcolorShouldNotGetTheColor()
+    {
+        // \textcolor{red}{ab} is a complete group. The script is outside of it.
+        Assert.Equal(
+            @"<math><msup><mrow><mi style=""color:#ff0000;"">a</mi><mi style=""color:#ff0000;"">b</mi></mrow><mn>2</mn></msup></math>",
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}^2")
+        );
+        Assert.Equal(
+            @"<math><msub><mrow><mi style=""color:#ff0000;"">a</mi><mi style=""color:#ff0000;"">b</mi></mrow><mn>1</mn></msub></math>",
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}_1")
+        );
+        Assert.Equal(
+            @"<math><msubsup><mrow><mi style=""color:#ff0000;"">a</mi><mi style=""color:#ff0000;"">b</mi></mrow><mn>1</mn><mn>2</mn></msubsup></math>",
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}_1^2")
+        );
+        Assert.Contains(
+            @"<mn>2</mn></msup><mo>+</mo><mi>c</mi>",
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}^2+c"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // A script after \color should get the color
+    [Fact]
+    public void AScriptAfterColorShouldGetTheColor()
+    {
+        // \color{red} is a switch. It colors {ab}, the script, and the rest of the group.
+        Assert.Equal(
+            @"<math><mrow><msup style=""color:#ff0000;""><mrow><mi>a</mi><mi>b</mi></mrow><mn>2</mn></msup></mrow></math>",
+            TemmlRenderer.RenderToString(@"\color{red}{ab}^2")
+        );
+        Assert.Equal(
+            @"<math><mrow><msub style=""color:#ff0000;""><mrow><mi>a</mi><mi>b</mi></mrow><mn>1</mn></msub></mrow></math>",
+            TemmlRenderer.RenderToString(@"\color{red}{ab}_1")
+        );
+        Assert.Equal(
+            @"<math><mrow><msubsup style=""color:#ff0000;""><mrow><mi>a</mi><mi>b</mi></mrow><mn>1</mn><mn>2</mn></msubsup></mrow></math>",
+            TemmlRenderer.RenderToString(@"\color{red}{ab}_1^2")
+        );
+        Assert.Contains(
+            @"<mo style=""color:#ff0000;"">+</mo><mi style=""color:#ff0000;"">c</mi>",
+            TemmlRenderer.RenderToString(@"\color{red}{ab}^2+c"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"</mrow><mi>c</mi></mrow></math>",
+            TemmlRenderer.RenderToString(@"{\color{red}{ab}^2}c"),
+            StringComparison.Ordinal
+        );
+    }
+
+    // \color should act like \textcolor on a script when colorIsTextColor is true
+    [Fact]
+    public void ColorShouldActLikeTextcolorOnAScriptWhenColorIsTextColorIsTrue()
+    {
+        Assert.Equal(
+            TemmlRenderer.RenderToString(@"\textcolor{red}{ab}^2"),
+            TemmlRenderer.RenderToString(
+                @"\color{red}{ab}^2",
+                new TemmlOptions { ColorIsTextColor = true }
+            )
+        );
+    }
+
     // The symbol table integrity should treat certain symbols as synonyms
     [Fact]
     public void TheSymbolTableIntegrityShouldTreatCertainSymbolsAsSynonyms()

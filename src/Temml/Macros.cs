@@ -667,6 +667,11 @@ internal static class MacroDefinitions
     private static string RecreateArgStr(MacroExpander context)
     {
         var tokens = context.ConsumeArgs(1)[0];
+        if (tokens.Count == 0)
+        {
+            return string.Empty;
+        }
+
         var str = new StringBuilder();
         var expectedLoc = Start(tokens, tokens.Count - 1);
         for (var i = tokens.Count - 1; i >= 0; i--)
@@ -686,7 +691,7 @@ internal static class MacroDefinitions
         return str.ToString();
     }
 
-    // Upstream throws a TypeError for an empty argument, or for a token that has no location.
+    // Upstream throws a TypeError for a token that has no location.
     private static int Start(List<TemmlToken> tokens, int index) =>
         (index >= 0 ? tokens[index].Loc?.Start : null)
         ?? throw new InvalidOperationException(

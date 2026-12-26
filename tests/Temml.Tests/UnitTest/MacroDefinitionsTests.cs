@@ -353,4 +353,14 @@ public sealed class MacroDefinitionsTests
             StringComparison.Ordinal
         );
     }
+
+    // \set, \Set, and \Braket should accept an empty argument
+    [Fact]
+    public void SetAndSetAndBraketShouldAcceptAnEmptyArgument()
+    {
+        Expect.ToParseLike(@"\set{}", @"\{{}\}");
+        Expect.ToParseLike(@"\Set{}", @"\left\{\:{}\:\right\}");
+        Expect.ToParseLike(@"\Braket{}", @"\left\langle{}\right\rangle");
+        Expect.ToBuild(@"\def\foo#1{\Set{#1}}\foo{}");
+    }
 }

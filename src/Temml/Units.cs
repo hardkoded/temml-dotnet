@@ -28,10 +28,10 @@ internal static class Units
         ["nd"] = 685.0 / 642 * 800 / 803, // new didot
         ["nc"] = 1370.0 / 107 * 800 / 803, // new cicero (12 new didot)
         ["sp"] = 1.0 / 65536 * 800 / 803, // scaled point
-        ["mm"] = 25.4 / 72,
-        ["cm"] = 2.54 / 72,
-        ["in"] = 1.0 / 72,
-        ["px"] = 96.0 / 72,
+        ["mm"] = 72 / 25.4,
+        ["cm"] = 72 / 2.54,
+        ["in"] = 72,
+        ["px"] = 72.0 / 96,
     };
 
     private static readonly HashSet<string> ValidUnits = new(StringComparer.Ordinal)

@@ -24,6 +24,37 @@ public sealed class SettingsTests
         Assert.Contains("height=\"5em\"", markup, StringComparison.Ordinal);
     }
 
+    // The maxSize setting should clamp absolute units
+    [Theory]
+    [InlineData("2in")]
+    [InlineData("4cm")]
+    [InlineData("40mm")]
+    [InlineData("110px")]
+    [InlineData("81bp")]
+    public void TheMaxSizeSettingShouldClampAbsoluteUnits(string size)
+    {
+        var markup = TemmlRenderer.RenderToString(
+            @"\rule{" + size + "}{1em}",
+            new TemmlOptions { Wrap = TemmlWrap.Tex, MaxSize = (5, 80) }
+        );
+        Assert.Contains("width=\"80pt\"", markup, StringComparison.Ordinal);
+    }
+
+    // The maxSize setting should not change absolute sizes below the limit
+    [Theory]
+    [InlineData("1in")]
+    [InlineData("2cm")]
+    [InlineData("20mm")]
+    [InlineData("100px")]
+    public void TheMaxSizeSettingShouldNotChangeAbsoluteSizesBelowTheLimit(string size)
+    {
+        var markup = TemmlRenderer.RenderToString(
+            @"\rule{" + size + "}{1em}",
+            new TemmlOptions { Wrap = TemmlWrap.Tex, MaxSize = (5, 80) }
+        );
+        Assert.Contains("width=\"" + size + "\"", markup, StringComparison.Ordinal);
+    }
+
     // The maxSize setting should not clamp size when not set
     [Fact]
     public void TheMaxSizeSettingShouldNotClampSizeWhenNotSet()

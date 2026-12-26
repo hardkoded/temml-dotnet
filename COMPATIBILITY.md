@@ -12,6 +12,7 @@ The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, th
 
 - [`d25c50b`](https://github.com/ronkok/Temml/commit/d25c50b): an empty `\set`, `\Set`, or `\Braket` argument renders instead of failing.
 - [`c34098f`](https://github.com/ronkok/Temml/commit/c34098f): in `Temml-Local.css`, `\overline` and `\underline` draw a border in Chromium and WebKit.
+- [`bbc3a99`](https://github.com/ronkok/Temml/commit/bbc3a99): `MaxSize` limits `mm`, `cm`, `in`, and `px` sizes at their real length in points.
 
 ## Scope
 
@@ -27,7 +28,7 @@ The behavior and the markup follow upstream. The C# names are listed in [Migrati
 
 ## Tests
 
-Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `abf3a71`, the 0.14.1 release (the manifest records it). Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
+Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `bbc3a99`, the 0.14.1 release plus the fixes listed above (the manifest records it). Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
 
 ## Differences
 

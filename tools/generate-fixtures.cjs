@@ -14,7 +14,8 @@
 //   npx rollup --config ./utils/rollupConfig.mjs && node utils/insertPlugins.js
 //   node <this-repo>/tools/generate-fixtures.cjs temml-src
 //
-// The committed fixtures come from upstream abf3a71 (Version 0.14.1) built this way.
+// The committed fixtures come from upstream bbc3a99 (0.14.1 and the fixes listed in COMPATIBILITY.md)
+// built this way.
 // Pass the commit you used as the third argument to record it in manifest.json.
 
 "use strict";

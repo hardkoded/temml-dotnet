@@ -8,7 +8,9 @@ This port tracks [ronkok/Temml](https://github.com/ronkok/Temml).
 | Upstream tag | `v0.14.1` |
 | Upstream commit | `abf3a71` |
 
-The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, the tests, and `dist/`. Commits after the release are not ported.
+The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, the tests, and `dist/`. Commits after the release are not ported, except these fixes:
+
+- [`d25c50b`](https://github.com/ronkok/Temml/commit/d25c50b): an empty `\set`, `\Set`, or `\Braket` argument renders instead of failing.
 
 ## Scope
 

@@ -80,6 +80,15 @@ public sealed class EnclosuresAndPhantomsTests
         Expect.ToParse(@"\fcolorbox{red}{yellow}{a b}");
     }
 
+    // An fcolorbox parser should read both colors when given a color model
+    [Fact]
+    public void AnFcolorboxParserShouldReadBothColorsWhenGivenAColorModel()
+    {
+        var node = Parse(@"\fcolorbox[rgb]{1,0,0}{0.8,1,0.8}{a b}")[0];
+        Assert.Equal("#ff0000", node["borderColor"].Text);
+        Assert.Equal("#ccffcc", node["backgroundColor"].Text);
+    }
+
     // A strike-through builder should work
     [Fact]
     public void AStrikeThroughBuilderShouldWork()

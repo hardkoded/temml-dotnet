@@ -55,9 +55,8 @@ internal static class EncloseFunction
                 string backgroundColor;
                 if (!string.IsNullOrEmpty(model))
                 {
-                    // As upstream, both colors come from the first argument.
                     var borderSpec = RawString(args[0]);
-                    var backgroundSpec = RawString(args[0]);
+                    var backgroundSpec = RawString(args[1]);
                     borderColor = ColorFunction.ColorFromSpec(model!, borderSpec);
                     backgroundColor = ColorFunction.ColorFromSpec(model!, backgroundSpec);
                 }

@@ -120,6 +120,14 @@ internal static partial class MhchemParser
     /// <summary>
     /// What the port throws where upstream throws an array of an identifier and a message.
     /// </summary>
-    internal static InvalidOperationException Bug(string id, string message) =>
-        new(id + ": " + message);
+    internal static MhchemError Bug(string id, string message) => new(id, message);
+}
+
+/// <summary>
+/// An error of the mhchem parser. Upstream throws an array, [id, message], and MacroExpander turns it into a
+/// ParseError with the same message.
+/// </summary>
+internal sealed class MhchemError(string id, string message) : Exception(message)
+{
+    internal string Id { get; } = id;
 }

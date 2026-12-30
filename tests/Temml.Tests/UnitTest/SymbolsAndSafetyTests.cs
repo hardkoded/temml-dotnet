@@ -69,6 +69,43 @@ public sealed class SymbolsAndSafetyTests
         );
     }
 
+    // Two scripts on a horizontal brace should go below and above it
+    [Fact]
+    public void TwoScriptsOnAHorizontalBraceShouldGoBelowAndAboveIt()
+    {
+        Assert.Contains(
+            @"<munderover><mover><mi>a</mi><mo stretchy=""true"" style=""math-depth:0;"">⏞</mo></mover><mn>2</mn><mn>3</mn></munderover>",
+            TemmlRenderer.RenderToString(@"\overbrace{a}_2^3"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"<munderover><munder><mi>a</mi><mo stretchy=""true"" style=""math-depth:0;"">⏟</mo></munder><mn>2</mn><mn>3</mn></munderover>",
+            TemmlRenderer.RenderToString(@"\underbrace{a}_2^3"),
+            StringComparison.Ordinal
+        );
+        // One script on the side of the brace is still its label.
+        Assert.Contains(
+            @"</mover><mn>3</mn></mover>",
+            TemmlRenderer.RenderToString(@"\overbrace{a}^3"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            @"</munder><mn>2</mn></munder>",
+            TemmlRenderer.RenderToString(@"\underbrace{a}_2"),
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain(
+            @"<mn>2</mn></mover>",
+            TemmlRenderer.RenderToString(@"\overbrace{a}_2"),
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain(
+            @"<mn>3</mn></munder>",
+            TemmlRenderer.RenderToString(@"\underbrace{a}^3"),
+            StringComparison.Ordinal
+        );
+    }
+
     // A script on \textcolor should not get the color
     [Fact]
     public void AScriptOnTextcolorShouldNotGetTheColor()

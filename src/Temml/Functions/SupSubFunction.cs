@@ -38,11 +38,8 @@ internal static class SupSubFunction
 
         if (baseNode is HorizBracketParseNode bracket)
         {
-            if ((group.Sup is not null) == bracket.IsOver)
-            {
-                isBracket = true;
-                isOver = bracket.IsOver;
-            }
+            isOver = bracket.IsOver;
+            isBracket = isOver ? group.Sup is not null : group.Sub is not null;
         }
 
         if (!group.Stack)
@@ -126,7 +123,10 @@ internal static class SupSubFunction
         string nodeType;
         if (isBracket)
         {
-            nodeType = isOver ? "mover" : "munder";
+            nodeType =
+                group.Sub is not null && group.Sup is not null ? "munderover"
+                : isOver ? "mover"
+                : "munder";
         }
         else if (group.Sub is null)
         {

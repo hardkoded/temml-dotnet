@@ -136,4 +136,35 @@ public sealed class NewlinesAndWrappingTests
         Expect.ToParseLike(@"\pdv*{\mathbf{B}}{t}", @"\frac{\partial}{\partial t} \mathbf{B}");
         Expect.ToParseLike(@"\pdv{f}{x,y}", @"\frac{\partial^2 f}{\partial x\,\partial y}");
     }
+
+    // An error in mhchem should give a ParseError
+    [Fact]
+    public void AnErrorInMhchemShouldGiveAParseError()
+    {
+        foreach (
+            var (expr, message) in new[]
+            {
+                (@"\ce{A\bond{?}B}", "mhchem bug T"),
+                (@"\ce{A->[\bond{?}]B}", "mhchem bug T"),
+                (@"\ce{A->[\}]B}", "Extra close brace"),
+            }
+        )
+        {
+            string markup;
+            try
+            {
+                markup = TemmlRenderer.RenderToString(expr);
+            }
+            catch (Exception e)
+            {
+                markup = e.ToString();
+            }
+
+            Assert.Contains("ParseError:  " + message, markup);
+            var error = Record.Exception(() =>
+                TemmlRenderer.RenderToString(expr, new TemmlOptions { ThrowOnError = true })
+            );
+            Assert.IsType<ParseError>(error);
+        }
+    }
 }

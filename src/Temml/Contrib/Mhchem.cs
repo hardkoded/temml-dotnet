@@ -9,10 +9,6 @@ namespace Temml;
 /// <summary>
 /// The \ce and \pu commands: a Temml version of mhchem 3.3.0. Maps to contrib/mhchem/mhchem.js.
 /// </summary>
-/// <remarks>
-/// Where upstream throws an array such as ["MhchemBugT", "..."], which is not a ParseError and so escapes
-/// even when ThrowOnError is false, the port throws an <see cref="InvalidOperationException"/>.
-/// </remarks>
 internal static class Mhchem
 {
     internal static void Register(BuiltinRegistrar registrar)

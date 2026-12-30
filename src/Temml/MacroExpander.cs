@@ -509,7 +509,19 @@ internal sealed class MacroExpander : ITemmlMacroContext
             return null;
         }
 
-        var expansion = definition.IsFunction ? definition.Invoke(this) : definition;
+        TemmlMacro? expansion = definition;
+        if (definition.IsFunction)
+        {
+            try
+            {
+                expansion = definition.Invoke(this);
+            }
+            catch (MhchemError error)
+            {
+                throw new ParseError(error.Message);
+            }
+        }
+
         if (expansion?.Body is not { } body)
         {
             // A token list given to DefineMacro is shared by every render, on every thread, and expanding

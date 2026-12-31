@@ -119,6 +119,17 @@ public sealed class EnclosuresAndPhantomsTests
         Expect.ToBuild(@"\cancelto{5}{4}");
     }
 
+    // \cancelto should color all its parts, but only if there is a color
+    [Fact]
+    public void CanceltoShouldColorAllItsPartsButOnlyIfThereIsAColor()
+    {
+        Assert.DoesNotContain("undefined", TemmlRenderer.RenderToString(@"\cancelto{5}{4}"));
+        var markup = TemmlRenderer.RenderToString(@"\textcolor{blue}{\cancelto{5}{4}}");
+        Assert.Contains("class=\"ff-narrow\" style=\"color:#0000FF;\"><mn>4</mn>", markup);
+        Assert.Contains("class=\"tml-cancelto\" style=\"color:#0000FF;", markup);
+        Assert.Contains("<mn style=\"color:#0000FF;\">5</mn>", markup);
+    }
+
     // An actuarial angle parser should not fail in math mode
     [Fact]
     public void AnActuarialAngleParserShouldNotFailInMathMode()

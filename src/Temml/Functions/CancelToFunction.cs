@@ -41,12 +41,20 @@ internal static class CancelToFunction
             [BuildMathML.BuildGroup(group.Body, style)],
             ["ff-narrow"] // A zero-width mrow.
         );
+        if (!string.IsNullOrEmpty(style.Color))
+        {
+            fromNode.Style["color"] = style.Color;
+        }
 
         // Write the arrow in a node written after the content.
         // That way, the arrow will be an overlay on the content.
         var phantom = new MathNode("mphantom", [BuildMathML.BuildGroup(group.Body, style)]);
         var arrow = new MathNode("mrow", [phantom], ["tml-cancelto"]);
-        arrow.Style["color"] = style.Color;
+        if (!string.IsNullOrEmpty(style.Color))
+        {
+            arrow.Style["color"] = style.Color;
+        }
+
         if (
             group.IsCharacterBox
             && Utils.Smalls.IndexOf(FirstText(group), StringComparison.Ordinal) > -1
@@ -92,7 +100,11 @@ internal static class CancelToFunction
         }
 
         var toNode = BuildMathML.BuildGroup(group.To, style);
-        toNode.Style["color"] = style.Color;
+        if (!string.IsNullOrEmpty(style.Color))
+        {
+            toNode.Style["color"] = style.Color;
+        }
+
         var zeroWidthToNode = new MathNode("mpadded", [toNode]);
         if (isTall)
         {

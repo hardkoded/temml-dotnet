@@ -116,6 +116,17 @@ public sealed class FontTreeBuilderTests
         );
         markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{Ax2k\omega\Omega\imath}"));
         Assert.Equal("<mpadded lspace=\"0\"><mi>Ax2kωΩı</mi></mpadded>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{IC50}"));
+        Assert.Equal("<mpadded lspace=\"0\"><mi>IC50</mi></mpadded>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"{\rm C12H22O11}"));
+        Assert.Equal("<mpadded lspace=\"0\"><mi>C12H22O11</mi></mpadded>", markup);
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{x123}_1"));
+        Assert.Equal(
+            "<msub><mpadded lspace=\"0\"><mi>x123</mi></mpadded><mn>1</mn></msub>",
+            markup
+        );
+        markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathit{ID123}"));
+        Assert.Equal("<mi>𝐼𝐷123</mi>", markup);
         markup = StripMathTags(TemmlRenderer.RenderToString(@"\mathrm{Ax2k\omega\Omega\imath+}"));
         Assert.Contains("<mi mathvariant=\"normal\">A</mi>", markup, StringComparison.Ordinal);
         Assert.Contains("<mi mathvariant=\"normal\">x</mi>", markup, StringComparison.Ordinal);

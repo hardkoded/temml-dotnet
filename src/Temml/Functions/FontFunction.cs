@@ -110,8 +110,8 @@ internal static class FontFunction
         return true;
     }
 
-    // The element that holds the text of a part of a long variable name: the part itself, or its first
-    // child when the part is a wrapper.
+    // The element that holds the text of the first part of a long variable name: the part itself, or its
+    // first child when the part is a wrapper.
     private static MathDomNode TextHolder(MathDomNode part) =>
         part.Children[0] is TextNode ? part : part.Children[0];
 
@@ -206,7 +206,8 @@ internal static class FontFunction
         var text = new StringBuilder(first.Text);
         for (var i = 1; i < mathGroup.Children.Count; i++)
         {
-            text.Append(((TextNode)TextHolder(mathGroup.Children[i]).Children[0]).Text);
+            // An <mn> may hold several text nodes, e.g., the 50 in \mathrm{IC50}, so get them all.
+            text.Append(mathGroup.Children[i].ToText());
         }
 
         first.Text = text.ToString();

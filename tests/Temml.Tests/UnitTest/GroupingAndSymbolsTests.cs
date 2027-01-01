@@ -136,6 +136,26 @@ public sealed class GroupingAndSymbolsTests
         Expect.ToParse(@"\underset{f}{\rightarrow} Y");
         Expect.ToBuild(@"\overset{f}{\rightarrow} Y");
         Expect.ToBuild(@"\underset{f}{\rightarrow} Y");
+        Assert.Contains(
+            "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mi>x</mi></mover>",
+            TemmlRenderer.RenderToString(@"\overset{x}{AB}"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo",
+            TemmlRenderer.RenderToString(@"\overset{\frown}{AB}"),
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain(
+            "<msup>",
+            TemmlRenderer.RenderToString(@"\overset{x}{AB}"),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "<munder><mrow><mi>A</mi><mi>B</mi></mrow><mi>x</mi></munder>",
+            TemmlRenderer.RenderToString(@"\underset{x}{AB}"),
+            StringComparison.Ordinal
+        );
     }
 
     // \iff, \implies, and \impliedby should work

@@ -212,6 +212,28 @@ public sealed class FontTreeBuilderTests
         Assert.Equal("<mrow><mi>𝛗</mi><mi>𝞅</mi></mrow>", markup);
     }
 
+    // A font tree-builder should keep the letter of \varGamma, \varDelta, etc.
+    [Fact]
+    public void AFontTreeBuilderShouldKeepTheLetterOfVarGammaVarDeltaEtc()
+    {
+        var markup = StripMathTags(
+            TemmlRenderer.RenderToString(
+                @"\mathbf{\varGamma\varDelta\varTheta\varLambda\varXi\varPi}"
+            )
+        );
+        Assert.Equal(
+            "<mrow><mi>𝚪</mi><mi>𝚫</mi><mi>𝚯</mi><mi>𝚲</mi><mi>𝚵</mi><mi>𝚷</mi></mrow>",
+            markup
+        );
+        markup = StripMathTags(
+            TemmlRenderer.RenderToString(@"\mathbf{\varSigma\varUpsilon\varPhi\varPsi\varOmega}")
+        );
+        Assert.Equal(
+            "<mrow><mi>𝚺</mi><mi>𝚼</mi><mi>𝚽</mi><mi>𝚿</mi><mi>𝛀</mi></mrow>",
+            markup
+        );
+    }
+
     // A font tree-builder should not elide a function whose sole argument is an operator
     [Fact]
     public void AFontTreeBuilderShouldNotElideAFunctionWhoseSoleArgumentIsAnOperator()

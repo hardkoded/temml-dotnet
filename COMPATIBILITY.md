@@ -20,6 +20,7 @@ The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, th
 - [`6f26319`](https://github.com/ronkok/Temml/commit/6f26319): `\cancelto` colors the canceled content, and writes no `color:undefined` when there is no color.
 - [`c4addc3`](https://github.com/ronkok/Temml/commit/c4addc3): `\mathrm` and `\mathit` keep all the digits of a number in a name, such as `\mathrm{IC50}`.
 - [`36d5749`](https://github.com/ronkok/Temml/commit/36d5749): `Temml-Local.css` and `Temml-Libertinus.css` name the local fallback fonts by their CSS family names, `STIX Two Math` and `Noto Sans Math`.
+- [`11c7ef9`](https://github.com/ronkok/Temml/commit/11c7ef9): `\overset` over an ordinary base, such as `\overset{x}{AB}`, builds a `<mover>` instead of a superscript.
 
 ## Scope
 
@@ -35,7 +36,7 @@ The behavior and the markup follow upstream. The C# names are listed in [Migrati
 
 ## Tests
 
-Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `c4addc3`, the 0.14.1 release plus the fixes listed above (the manifest records it). Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
+Upstream's `test/unit-test.cjs` is ported, and golden fixtures compare the markup with upstream's `utils/temml.cjs`, built from the sources of upstream commit `11c7ef9`, the 0.14.1 release plus the fixes listed above (the manifest records it). Assertions that have no .NET equivalent are listed in [tests/parity/not-ported.md](tests/parity/not-ported.md). Fixtures that are expected to fail are listed in [tests/parity/known-failures.txt](tests/parity/known-failures.txt), which has no entries.
 
 ## Differences
 

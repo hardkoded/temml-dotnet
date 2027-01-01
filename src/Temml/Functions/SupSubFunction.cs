@@ -130,7 +130,14 @@ internal static class SupSubFunction
         }
         else if (group.Sub is null)
         {
-            if (baseNode is OpParseNode { Limits: true } op && (isDisplay || op.AlwaysHandleSupSub))
+            if (group.Stack)
+            {
+                nodeType = "mover";
+            }
+            else if (
+                baseNode is OpParseNode { Limits: true } op
+                && (isDisplay || op.AlwaysHandleSupSub)
+            )
             {
                 nodeType = "mover";
             }

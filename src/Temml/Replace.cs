@@ -180,7 +180,7 @@ internal static partial class Replace
             "varGreek" => variant switch
             {
                 "normal" => 0,
-                "bold" => Offset(Bold, ch, -51),
+                "bold" => Offset(Bold, ch, -0x3A),
                 "italic" => 0,
                 "bold-italic" => Offset(BoldItalic, ch, 0x3A),
                 "script" => 0,

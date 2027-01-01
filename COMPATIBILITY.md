@@ -19,6 +19,7 @@ The release commit `abf3a71` ("Version 0.14.1") carries the tag, the sources, th
 - [`07a9ff1`](https://github.com/ronkok/Temml/commit/07a9ff1): an error in mhchem, such as in `\ce{A\bond{?}B}`, is a `ParseError`, so `ThrowOnError = false` shows it instead of throwing.
 - [`6f26319`](https://github.com/ronkok/Temml/commit/6f26319): `\cancelto` colors the canceled content, and writes no `color:undefined` when there is no color.
 - [`c4addc3`](https://github.com/ronkok/Temml/commit/c4addc3): `\mathrm` and `\mathit` keep all the digits of a number in a name, such as `\mathrm{IC50}`.
+- [`36d5749`](https://github.com/ronkok/Temml/commit/36d5749): `Temml-Local.css` and `Temml-Libertinus.css` name the local fallback fonts by their CSS family names, `STIX Two Math` and `Noto Sans Math`.
 
 ## Scope
 
